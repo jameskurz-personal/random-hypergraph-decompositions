@@ -1,0 +1,1089 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=0.95in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{placeins}
+\PassOptionsToPackage{hyphens}{url}
+\usepackage[hidelinks,hypertexnames=false]{hyperref}
+
+\newtheorem{maintheorem}{Theorem}
+\renewcommand{\themaintheorem}{\arabic{maintheorem}}
+\newtheorem{maincorollary}[maintheorem]{Corollary}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{construction}[theorem]{Construction}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+
+\newcommand{\dabs}{d_{\mathrm{abs}}}
+\newcommand{\dabsr}[1]{d_{\mathrm{abs}}^{[#1]}}
+\newcommand{\calA}{\mathcal{A}}
+\newcommand{\calB}{\mathcal{B}}
+\newcommand{\calC}{\mathcal{C}}
+\newcommand{\calE}{\mathcal{E}}
+\newcommand{\calF}{\mathcal{F}}
+\newcommand{\calG}{\mathcal{G}}
+\newcommand{\calH}{\mathcal{H}}
+\newcommand{\calL}{\mathcal{L}}
+\newcommand{\calM}{\mathcal{M}}
+\newcommand{\calR}{\mathcal{R}}
+\newcommand{\calS}{\mathcal{S}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prb}{\mathbb{P}}
+\newcommand{\dsus}{D_{\mathrm{sus}}}
+\newcommand{\mbin}{M_{\mathrm{bin}}}
+\newcommand{\whp}{w.h.p.}
+
+\title{\Large\bfseries Optimal-Leave Packings and Exact Decompositions of\\[3pt]
+Random Hypergraphs and Regular Graphs}
+
+\author{James Kurz\thanks{Independent Researcher. Email: \texttt{james.kurz@gmail.com}. ORCID: \href{https://orcid.org/0009-0005-1784-7675}{0009-0005-1784-7675}. Accompanying deterministic Python verification suite (\texttt{verify/verify\_all.sh}) is packaged in the companion standalone archive.}}
+
+\date{December 2026}
+
+\renewcommand{\topfraction}{0.92}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.75}
+\allowdisplaybreaks
+\emergencystretch=1.8em
+\raggedbottom
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+We establish global packing and exact decomposition theorems for sparse random hypergraphs, random graphs, and uniform random regular graphs and hypergraphs via refined absorption. For every $r$-uniform clique $K_q^{(r)}$ ($q > r \ge 3$) and $\varepsilon > 0$, a $p$-thinning $G = J_p$ of any near-complete host $J$ contains with high probability a reserve $X_0 \subseteq G$ such that every $T \subseteq X_0$ making $G - T$ divisible yields an exact $K_q^{(r)}$-decomposition, with optimal-order $O_{q,r}(n^{r-1})$ leave representatives at $p \ge n^{-1/(2^r - 1) + \varepsilon}$ (giving $n^{-1/7 + \varepsilon}$ for $K_4^{(3)}$), $p \ge n^{-13/230 + \varepsilon}$ for $K_5^{(3)}$, and $p \ge n^{-1/D + \varepsilon}$ with $1/D = (r!/2 + o(1))q^{3 - 2r}$ as $q \to \infty$ with $r$ fixed; these are sufficient probabilities, and sharp random thresholds remain open. Below the codegree scale, we determine $\dabsr{r}(C_b^{(r),\mathrm{loose}}) = \frac{b}{b(r-1)-2}$ ($r, b \ge 3$), proving exact-minimum leaves in $G^{(r)}(n, p)$ down to $p \ge n^{-(r-1)+2/b+\varepsilon}$ and exact decompositions of divisible uniform random $d$-regular $r$-graphs for $n^{2/b+\varepsilon} \le d = o(n^{r-1})$. For cycles $C_\ell$ and complete bipartite graphs $K_{2,t}$, a floor-free omni-absorber yields exact minimum leaves and exact random $d$-regular decompositions. When $np(1 - p) \gg \log n$, fixed-moment transfer yields exact decompositions in the conditioned divisible model. Finally, linear strip absorbers establish a sharp $\Theta(\log n / \log\log n)$ sparse-reserve size law at $p = n^{-1/q}(\log n)^C$ ($Cq > 3$), alongside $\dabs(K_{2,t}) = 2$ and $\frac{66}{5} \le \dabsr{3}(K_5^{(3)}) \le \frac{230}{13}$.
+\end{abstract}
+
+\smallskip
+\noindent{\small\textbf{MSC 2020:} 05C80, 05C70, 05C65, 05B05.\quad
+\textbf{Keywords:} random hypergraphs, random regular graphs, graph and hypergraph decompositions, refined absorption, omni-absorbers, combinatorial designs.}
+
+\section{Introduction and Main Results}\label{sec:intro}
+
+A central program in probabilistic combinatorics asks how sparse a random graph or uniform hypergraph can be while still admitting a near-exact or exact edge-decomposition into copies of a fixed target $F$. Following Keevash's randomized algebraic construction~\cite{Keevash2014}, the iterative absorption method of Glock, K\"uhn, Lo, and Osthus~\cite{GKLO2023}, and the refined-absorption architecture of Delcourt and Postle~\cite{DelcourtPostle2024}, Delcourt, Kelly, and Postle~\cite{DKP2024} introduced a rooted-density parameter $\dabs(K_q)$ governing constant-order clique absorbers and proved~\cite[Theorems~1.11--1.12]{DKP2024} that for graph cliques $K_q$, $G(n, p)$ admits a $K_q$-packing leaving at most $(q - 2)n + O(1)$ edges at $p \ge n^{-1/a + \varepsilon}$, and the divisible random $d$-regular graph $G_{n,d}$ admits an exact $K_q$-decomposition at $d \ge n^{1 - 1/a + \varepsilon}$, where $a = \max(\dabs(K_q), (q+1)/2)$ and $\dabs(K_3) \le 3$, $\dabs(K_q) \le q + \frac{1}{2}$. In~\cite[Section~11]{DKP2024} they explicitly highlighted two open directions: extending global sparse packings and regular decompositions to non-clique graphs (particularly cycles) and lifting the framework to $r$-uniform hypergraphs $K_q^{(r)}$.
+
+In companion deterministic work~\cite{Kurz2026a}, we determined the exact absorber-density thresholds $\dabs(K_q) = q$ ($q \ge 3$), $\dabs(C_\ell) = \frac{\ell}{\ell - 2}$ ($\ell \ge 3$), and $\dabs(K_{2,2j}) = 2$ ($j \ge 1$), established the asymptotically exact hypergraph scaling $\dabsr{r}(K_q^{(r)}) = (\frac{2}{r!} + o_r(1))q^{2r-3}$ for fixed $r \ge 3$ as $q \to \infty$, and proved the simplex upper bound $\dabsr{r}(K_{r+1}^{(r)}) \le 2^r - 1$.
+
+However, turning small deterministic absorbers into global sparse random-hypergraph and non-clique random-graph decomposition theorems is \emph{not} a matter of substituting improved constants into~\cite[Theorems~1.11--1.12]{DKP2024}. Three structural obstacles arise:
+\begin{enumerate}[label=(\roman*),nosep]
+\item \emph{No general-$F$ template and a graph degree floor:} The graph template in~\cite{DKP2024} is specialized to cliques and carries a $\sqrt{n}\log n$ degree floor, which exceeds $pn$ for long cycles $C_\ell$ near the proposed scale $p = n^{-(\ell-2)/\ell + \varepsilon}$ whenever $\ell \ge 5$.
+\item \emph{Hypergraph template embedding and non-divisibility:} For $r \ge 3$, embedding a refined hypergraph template~\cite{DelcourtPostle2024} into a sparse binomial slice requires replacing template edges with fake edges~\cite{HendersonPostle2025} while preserving simultaneous polylogarithmic codegrees across cells; moreover, an unconditioned random sample $G^{(r)}(n, p)$ almost never satisfies $K_q^{(r)}$-divisibility, so one must both build an optimal-order repair inside a reserve and handle rare-event conditioning without losing to the exponentially small probability $1/|\Gamma|$ of divisibility.
+\item \emph{Logarithmic sparse-reserve regime:} At the exact critical exponent $p = n^{-1/q}(\log n)^C$ (where constant-size absorbers no longer embed), understanding the minimum absorber order inside a sparse reserve requires replacing exponential star trees by linear-width bounded-degeneracy transformers.
+\end{enumerate}
+
+This paper overcomes all three obstacles and delivers a self-contained global decomposition theory for hypergraph cliques, loose hypergraph cycles (strictly below the codegree scale, including uniform random $d$-regular hypergraphs), graph cycles, and complete bipartite graphs $K_{2,t}$, alongside the sharp logarithmic sparse-reserve size law and tightened deterministic absorber bounds (closing odd $K_{2,t}$ and tightening $K_5^{(3)}$ to $[66/5, 230/13]$). Throughout, we state all hypotheses and scope boundaries explicitly: our global probability bounds $p \ge n^{-1/D + \varepsilon}$ are \emph{sufficient probabilities}, not sharp random thresholds, and deterministic absorber-density barriers do not by themselves rule out non-absorber packing methods at sparser densities.
+
+\subsection{Main Results}
+
+We work with an $r$-uniform target $F$ of order $v$ and edge count $b = e(F)$. For a hypergraph clique $F = K_q^{(r)}$ ($q > r \ge 2$), an $r$-graph $G$ is \emph{$K_q^{(r)}$-divisible} if $\binom{q-i}{r-i} \mid d_G(I)$ for every $i$-set $I \subseteq V(G)$ and $0 \le i < r$. For a graph $F$ ($r = 2$) with degree greatest common divisor $g_F := \gcd\{\deg_F(u) : u \in V(F)\}$, a graph $G$ is \emph{$F$-divisible} if $b \mid e(G)$ and $g_F \mid \deg_G(u)$ for every $u \in V(G)$. Let $\Gamma = \Gamma(F, n)$ denote the finite abelian group generated by the divisibility-residue vectors of all $r$-subsets of $[n]$ (Section~\ref{sec:prelim}). For a deterministic simple $r$-graph $J$ on $[n]$ and $p \in (0, 1]$, let $J_p$ denote the random subgraph retaining each edge of $J$ independently with probability $p$ (so $(K_n^{(r)})_p = G^{(r)}(n, p)$). Throughout, ``with high probability'' (\whp) means with probability tending to $1$ as $n \to \infty$ with $F$ and $\varepsilon > 0$ fixed.
+
+For $q > r \ge 3$, set $k := q - 1$. For any prime $P \ge k$, recall from~\cite{Kurz2026a} the polynomial-suspension upper endpoint
+\begin{equation}\label{eq:Dplus}
+D_+ \;:=\; \max\left\{\binom{k}{r-1},\quad
+\frac{2}{r} P^{r-2}\binom{k-1}{r-1}
++ 2k P^{r-3}\binom{k-2}{r-2}
++ 2 P^{r-2}\binom{k-1}{r-2}\right\}.
+\end{equation}
+For $k \ge \max(4, r)$ and any prime power $P \ge k$, Section~\ref{sec:k53-upper} establishes the strictly tighter exact suspension-booster endpoint
+\begin{equation}\label{eq:Dsus}
+\dsus \;:=\; \frac{(2P^{r-1} - 1)\binom{q}{r}}{kP - k + 1}.
+\end{equation}
+Table~\ref{tab:main-thresholds} collects the absorber-density parameters $D$ and sufficient edge probabilities proved in Theorems~\ref{thm:main-global}--\ref{thm:main-loose}.
+
+\begin{table}[ht]
+\centering
+\caption{Sufficient edge probabilities $p$ for global packing with optimal-order leave, exact conditioned decomposition, and (for graphs) exact minimum leaves and random $d$-regular decompositions. All bounds are sufficiency thresholds, not sharp random thresholds.}
+\label{tab:main-thresholds}
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Target $F$ & Parameter $D$ & Sufficient $p$ & Leave / Decomposition Result \\
+\midrule
+$C_\ell$ ($\ell \ge 3$) & $\ell/(\ell - 2)$ & $n^{-(\ell-2)/\ell + \varepsilon}$ & Exact min.\ leave; exact $G_{n,d}$ \& cond. \\
+$K_{2,t}$ ($t \ge 2$, all $t$) & $2$ & $n^{-1/2 + \varepsilon}$ & Exact min.\ leave; exact $G_{n,d}$ \& cond. \\
+$K_{r+1}^{(r)}$ ($r \ge 3$) & $2^r - 1$ & $n^{-1/(2^r - 1) + \varepsilon}$ & $O_r(n^{r-1})$ leave ($K_4^{(3)}$: $n^{-1/7+\varepsilon}$); cond. \\
+$K_5^{(3)}$ & $230/13$ & $n^{-13/230 + \varepsilon}$ & $O(n^2)$ leave; exact cond.\ decomp. \\
+$K_q^{(r)}$ ($q > r \ge 3$) & $\min(D_+, \dsus)$ & $n^{-1/D + \varepsilon}$ & $O_{q,r}(n^{r-1})$ leave; $1/D \sim \frac{r!}{2} q^{3-2r}$ ($q \to \infty$, $r$ fixed) \\
+$C_b^{(r),\mathrm{loose}}$ ($r, b \ge 3$) & $\frac{b}{b(r-1)-2}$ & $n^{-(r-1) + 2/b + \varepsilon}$ & Exact min.\ leave $e \bmod b$; exact $\mathbb{G}^{(r)}(n, d)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{maintheorem}[Global Random Packings with Simultaneous Reserve]\label{thm:main-global}
+Let $F$ be any clique or graph target in the first five rows of Table~\ref{tab:main-thresholds} with uniformity $r$ and parameter $D$, and fix $\varepsilon > 0$. There exist constants $c = c(F, \varepsilon) > 0$ and $\theta = \theta(F, \varepsilon) > 0$ such that for every deterministic simple $r$-graph $J$ on $[n]$ with minimum codegree $\delta_{r-1}(J) \ge (1 - c)n$ and every $p \in [n^{-1/D + \varepsilon}, 1]$, setting $G := J_p$, the following hold \whp\ in a joint coupling with a reserve $X_0 \subseteq G$ marginally distributed as $J_{\theta p}$:
+\begin{enumerate}[label=(\arabic*),nosep]
+\item \emph{Simultaneous reserve decomposition:} For \emph{every} subgraph $T \subseteq X_0$ such that $G - T$ is $F$-divisible, the difference $G - T$ admits an exact $F$-decomposition.
+\item \emph{Universal optimal-order repair:} Every attainable divisibility residue $g \in \Gamma$ is realized by a subset $T \subseteq X_0$ of size $e(T) = O_F(n^{r-1})$.
+\item \emph{Optimal-order global packing:} Consequently, $G$ admits an $F$-packing leaving at most $O_F(n^{r-1})$ uncovered edges. In particular, $G^{(3)}(n, p)$ admits a $K_4^{(3)}$-packing with $O(n^2)$ uncovered edges at $p \ge n^{-1/7 + \varepsilon}$ and a $K_5^{(3)}$-packing with $O(n^2)$ uncovered edges at $p \ge n^{-13/230 + \varepsilon}$, and for fixed $r \ge 3$ and growing $q$, the sufficient exponent satisfies $1/D = (\frac{r!}{2} + o_r(1))q^{3-2r}$ (with $n$ taken large after fixing $r, q, \varepsilon$).
+\item \emph{Matching lower bound on leave order:} For every hypergraph clique $F = K_q^{(r)}$ ($q > r \ge 3$), whenever $np(1 - p) \to \infty$, every $F$-packing of $G = J_p$ leaves $\Omega_F(n^{r-1})$ uncovered edges \whp
+\end{enumerate}
+\end{maintheorem}
+
+Note that Theorem~\ref{thm:main-global}(1) implies in particular that \whp, \emph{if} $G$ happens to be $F$-divisible, then $G$ decomposes (taking $T = \varnothing$). Because $F$-divisibility is an exponentially rare event in $J_p$, that implication alone does not give a high-probability statement under conditioning; Theorem~\ref{thm:main-conditioned} resolves the conditioned model separately.
+
+\begin{maintheorem}[Exact Minimum Graph Leaves and Random $d$-Regular Decompositions]\label{thm:main-graphs}
+Let $F \in \{C_\ell : \ell \ge 3\} \cup \{K_{2,t} : t \ge 2\}$ have $b = e(F)$ edges, degree greatest common divisor $g_F \in \{1, 2\}$, and parameter $D$ as in Table~\ref{tab:main-thresholds}. Fix $\varepsilon > 0$ and let $c = c(F, \varepsilon) > 0$ be as in Theorem~\ref{thm:main-global}.
+\begin{enumerate}[label=(\arabic*),nosep]
+\item \emph{Exact minimum leave in $J_p$:} Let $\delta(J) \ge (1 - c)n$ and $p \in [n^{-1/D + \varepsilon}, 1]$.
+  \begin{itemize}[nosep]
+  \item If $g_F = 2$ (i.e.\ $F = C_\ell$ with $\ell \ge 3$, or $F = K_{2,t}$ with $t$ even) and $np(1 - p) \gg \log n$, then \whp\ $G = J_p$ admits an $F$-packing whose leave attains the exact minimum possible edge count: letting $o$ be the number of odd-degree vertices of $G$, this minimum is the smallest integer at least $o/2$ congruent to $e(G) \pmod{b}$, which equals $(\frac{1}{4} + o(1))n$ \whp
+  \item If $g_F = 1$ (i.e.\ $F = K_{2,t}$ with $t \ge 3$ odd), then \whp\ $G = J_p$ admits an $F$-packing leaving exactly $e(G) \bmod 2t$ edges throughout the entire range $p \in [n^{-1/2 + \varepsilon}, 1]$.
+  \end{itemize}
+\item \emph{Uniform random $d$-regular graphs:} For every integer $d$ satisfying $n^{1 - 1/D + \varepsilon} \le d < n$, $2 \mid nd$, $b \mid (nd/2)$, and $2 \mid d$ whenever $g_F = 2$, the uniform simple random $d$-regular graph $G_{n,d}$ admits an exact $F$-decomposition \whp
+\end{enumerate}
+\end{maintheorem}
+
+The hypothesis $np(1 - p) \gg \log n$ in Theorem~\ref{thm:main-graphs}(1) when $g_F = 2$ cannot be removed arbitrarily close to $p = 1$: for odd $n$ and $p = 1 - 1/\binom{n}{2}$, with probability tending to $e^{-1}$ exactly one edge is missing from $K_n$, and its two nonadjacent endpoints are the unique odd-degree vertices, so no single-edge leave can clear their parity.
+
+\begin{maintheorem}[Exact Decompositions in the Conditioned Divisible Model]\label{thm:main-conditioned}
+Let $F$, $D$, $\varepsilon > 0$, $c = c(F, \varepsilon) > 0$, and $J$ be as in Theorem~\ref{thm:main-global}. Suppose $p \in [n^{-1/D + \varepsilon}, 1]$ satisfies $np(1 - p) \gg \log n$. Uniformly over every attainable divisibility residue $g \in \Gamma$, conditional on the event that $G = J_p$ has total residue $g$, both assertions (1) and (2) of Theorem~\ref{thm:main-global} hold \whp\ In particular, conditional on $G = J_p$ being $F$-divisible ($g = 0$), $G$ admits an exact $F$-decomposition \whp\ (covering $K_4^{(3)}$ at $p \ge n^{-1/7 + \varepsilon}$, $K_5^{(3)}$ at $p \ge n^{-13/230 + \varepsilon}$, and all $C_\ell$ and $K_{2,t}$ in the same range).
+\end{maintheorem}
+
+Our fourth main theorem descends \emph{strictly below the codegree scale} ($p \ll n^{-1}$, where typical $(r - 1)$-degrees vanish) for $r$-uniform loose cycles $C_b^{(r),\mathrm{loose}}$ (obtained from a graph $b$-cycle by adding $r - 2$ private vertices to each edge) and more generally for size-only divisible hypergraphs, establishing both exact-minimum binomial packings and exact decompositions of uniform simple random $d$-regular $r$-graphs $\mathbb{G}^{(r)}(n, d)$.
+
+\begin{maintheorem}[Loose Cycles Below the Codegree Scale and Random Regular $r$-Graphs]\label{thm:main-loose}
+Fix integers $r \ge 3$, $b \ge 3$, and set $F := C_b^{(r),\mathrm{loose}}$ and $D := \frac{b}{b(r - 1) - 2}$.
+\begin{enumerate}[label=(\arabic*),nosep]
+\item \emph{Exact absorber density threshold:} $\dabsr{r}(C_b^{(r),\mathrm{loose}}) = D$, and the infimum is strictly unattained.
+\item \emph{Global random packing below the codegree scale:} Fix $\varepsilon > 0$. There exists $c = c(r, b, \varepsilon) > 0$ such that for any deterministic simple $r$-graph $J$ on $[n]$ with $\delta_{r-1}(J) \ge (1 - c)n$ and every $p \in [n^{-(r - 1) + 2/b + \varepsilon}, 1]$, \whp\ $G = J_p$ admits a $C_b^{(r),\mathrm{loose}}$-packing leaving exactly $e(G) \bmod b$ uncovered edges (and in particular, conditional on $b \mid e(G)$, an exact decomposition \whp\ whenever $n^r p(1 - p) \to \infty$). More generally, the same holds for any simple $r$-graph $F$ ($r \ge 3$, $b \ge 2$ edges, no isolated vertices) whose divisibility condition is solely $b \mid e$, with $\dabsr{r}(F) \le D_F$ and ordinary $r$-density $\le D_F$ for some constant $D_F$, at $p \ge n^{-1/D_F + \varepsilon}$.
+\item \emph{Exact decomposition of uniform random $d$-regular $r$-graphs:} For every $\varepsilon > 0$ and every $d = d(n)$ satisfying $n^{2/b + \varepsilon} \le d = o(n^{r - 1})$ with $r \mid nd$ and $b \mid (nd/r)$, the uniform simple random $d$-regular $r$-graph $\mathbb{G}^{(r)}(n, d)$ admits an exact $C_b^{(r),\mathrm{loose}}$-decomposition \whp\ (and likewise for any size-only $F$ as in (2), with that $F$'s own $D_F$, whenever $r \mid nd$, $b \mid (nd/r)$, $d \gg \log n$, and $p := d/\binom{n-1}{r-1} = o(1)$ lies above $n^{-1/D_F + \varepsilon}$).
+\end{enumerate}
+\end{maintheorem}
+
+Turning from global decompositions to the local critical scale where constant-order absorbers cease to embed, our fifth main theorem establishes optimal linear-order clique absorbers and pins down the exact $\Theta(\log n / \log\log n)$ sparse-reserve absorber-size law.
+
+\begin{maintheorem}[Linear Strip Absorbers and Sparse-Reserve Size Law]\label{thm:main-reserve}
+\leavevmode
+\begin{enumerate}[label=(\arabic*),nosep]
+\item \emph{Linear-order bounded-degeneracy absorbers:} For every $q \ge 3$ and $0 < \varepsilon \le 1$, every $K_q$-divisible graph leave $L$ with $m$ edges admits a $K_q$-absorber $A$ with independent root set $V(L)$, rooted $2$-density $m_2(A, V(L)) \le q + \varepsilon$, rooted degeneracy at most $4q$, and $O_q(m(1 + 1/\varepsilon))$ nonroot vertices. This order is sharp up to constant factors on connected circulant leaves.
+\item \emph{Sharp $\Theta(\log n / \log\log n)$ sparse-reserve law:} Fix $q \ge 3$, $k \ge 2q$, and $C > 0$ with $Cq > 3$. Put $s_n := \log n / \log\log n$ and $p := n^{-1/q}(\log n)^C$. For any deterministic simple host $G$ on $[n]$ with $\delta(G) \ge (1 - \frac{1}{8q})n$ (in particular $G = K_n$), \whp\ in $G_p$ the worst case over all prescribed $K_q$-divisible leaves $L$ on at most $k$ labelled roots (whose edges need not lie in $G_p$) of the minimum number of nonroot vertices of a $K_q$-absorber for $L$ contained in $G_p$ is
+\[
+\Theta_{q, k, C}(s_n),
+\]
+where the upper-bound constant grows like $\frac{1}{Cq - 3}$ as $Cq \to 3^+$. The lower bound $\Omega_{q,k,C}(s_n)$ persists for all $p = O(n^{-1/q})$, and at $p \le n^{-1/q - \beta}$ ($\beta > 0$) strengthens to a polynomial-order obstruction $n^\gamma$ for every $0 < 2\gamma < \beta$.
+\item \emph{Cycle and hypergraph reserve analogues:} For every cycle $C_\ell$ ($\ell \ge 4$), $k \ge 2\ell$, and $C > 0$ satisfying $C \cdot \frac{\ell}{\ell - 2} > 3$, the same $\Theta_{\ell, k, C}(s_n)$ sparse-reserve law holds in $G(n, p)$ at $p = n^{-(\ell - 2)/\ell}(\log n)^C$. For every $K_q^{(r)}$ ($q > r \ge 3$) and any proved upper endpoint $D$, simultaneous constant-order local absorption holds in $G^{(r)}(n, p)$ at $p \ge n^{-1/D + \beta}$ ($\beta > 0$), while no fixed order cap suffices at $p = O(n^{-1/D_-})$ (pinning down the leading local exponent $(r!/2 + o_r(1))q^{3 - 2r}$ as $n \to \infty$ first).
+\end{enumerate}
+\end{maintheorem}
+
+Finally, to make the present manuscript self-contained on the two new deterministic absorber bounds entering Table~\ref{tab:main-thresholds}, Section~\ref{sec:deterministic-improvements} proves both completely.
+
+\begin{maintheorem}[Unified $K_{2,t}$ Threshold and Tightened Hypergraph Bounds]\label{thm:main-det}
+\leavevmode
+\begin{enumerate}[label=(\arabic*),nosep]
+\item \emph{All complete bipartite graphs $K_{2,t}$:} For every integer $t \ge 2$ (including odd $t$), $\dabs(K_{2,t}) = 2$ and the infimum is strictly unattained. Moreover, on cycle leaves of length $m \ge 4t$ divisible by $2t$, the worst-case nonroot vertex count at density $2 + \delta$ ($0 < \delta \le 1$) is $\Theta_t(m/\delta)$.
+\item \emph{Blockwise triple lower bounds and $K_5^{(3)}$ refinement:} For every $k \ge 4$ ($q = k + 1$) with $C := \binom{k+1}{3}$,
+\begin{equation}\label{eq:triple-lower}
+\dabsr{3}(K_{k+1}^{(3)}) \;\ge\; \frac{C}{\frac{k}{2k - 2} + \frac{1}{(k - 1)^2}} \;>\; \frac{k(k - 1)^2}{3}.
+\end{equation}
+For $K_5^{(3)}$ ($k = 4$), a refined omitted-point link analysis improves $\frac{90}{7}$ to
+\[
+\dabsr{3}(K_5^{(3)}) \;\ge\; \frac{66}{5},
+\]
+with the endpoint $\frac{66}{5}$ itself inadmissible on the complete tripartite leave.
+\item \emph{Prime-power suspension and $\F_2^2 \times \F_2^2$ $K_5^{(3)}$ upper bounds:} For every $r \ge 3$, $k = q - 1 \ge \max(4, r)$, and prime power $P \ge k$, we have $\dabsr{r}(K_q^{(r)}) \le \dsus$, where $\dsus$ is given by~\eqref{eq:Dsus} (giving $\frac{310}{13}$ for $K_5^{(3)}$ over $\F_4$). For $K_5^{(3)}$, an $18$-vertex, $240$-triple affine-coset suspension on $\F_2^2 \times \F_2^2$ sharpens this further to
+\[
+\dabsr{3}(K_5^{(3)}) \;\le\; \frac{230}{13}.
+\]
+\end{enumerate}
+\end{maintheorem}
+
+\subsection{Relation to Prior Literature}
+
+Dense minimum-degree decomposition theorems already solve the near-complete deterministic divisible cases for graphs, cycles, and hypergraphs~\cite{BKLO2016,GKLO2023,Taylor2016,HouHuWang2026,JoosKuhn2021,JoosKuhnSchulke2021}. In the sparse random setting, Delcourt, Kelly, and Postle~\cite{DKP2024} solved global $K_q$-packings and regular $K_q$-decompositions (so the triangle case $C_3 = K_3$ of Theorem~\ref{thm:main-graphs}(2) is already~\cite{DKP2024}, while the parity matching in Theorem~\ref{thm:main-graphs}(1) addresses the theme of~\cite[Conjectures~11.6--11.7]{DKP2024}). Separate work~\cite{DKP2024c} samples allowed blocks for a design rather than sampling the edges to be partitioned, and recent work on fractional clique decompositions in random hypergraphs~\cite{JoosSmith2026,Tran2026} operates at sparser fractional scales without implying integral decompositions.
+
+Our proofs build on six external theorems whose exact statements are recalled in Section~\ref{sec:prelim}: the Kim--Vu polynomial concentration inequality in the form~\cite[Theorem~3.10]{DKP2024}, the pseudorandom nibble theorem of Ehard, Glock, and Joos~\cite[Theorem~1.2]{EhardGlockJoos2019} (used directly so there is no ambiguity about reserve weights), the refined hypergraph template of Delcourt and Postle~\cite[Theorem~1.7]{DelcourtPostle2024} paired with the fake-edge construction written out in Section~\ref{sec:omni-hyper} (in the sense of~\cite{HendersonPostle2025}), the random-regular graph sandwich theorem of Behague, Il'kovi\v{c}, and Montgomery~\cite[Theorem~1.1]{BehagueIlkovicMontgomery2025}, the hypergraph regular-embedding theorem of Dudek, Frieze, Ruci\'nski, and \v{S}ileikis~\cite[Theorem~1 and \S5]{DFRS2017} (used only as a lower inclusion, paired with a self-contained array switching upper bound), and the finite $K_q^{(r)}$-absorber existence theorem~\cite[Theorem~1.2]{DKP2024b}.
+
+\paragraph{Organization.} Section~\ref{sec:prelim} records exact definitions, the imported absorber libraries, and external inputs. Section~\ref{sec:embedding} proves the polynomial counting estimates and Simultaneous Cell-Embedding Lemma. Section~\ref{sec:omni} constructs the sparse omni-absorbers (using Delcourt--Postle templates plus fake edges for hypergraphs, and a floor-free parity-polygon system for graphs). Section~\ref{sec:nibble} carries out the non-circular slice decomposition, dense regularization, nibble, cover-down, and random $d$-regular graph sandwich. Section~\ref{sec:repairs} proves universal $O_F(n^{r-1})$ residue repairs, the matching hypergraph leave lower bound, and exact minimum graph leaves. Section~\ref{sec:conditioned} establishes Theorem~\ref{thm:main-conditioned} via fixed-moment expansion. Section~\ref{sec:loose} proves Theorem~\ref{thm:main-loose}, descending strictly below the codegree scale for loose cycles and uniform random $d$-regular $r$-graphs. Section~\ref{sec:reserve} proves Theorem~\ref{thm:main-reserve}, Section~\ref{sec:deterministic-improvements} proves Theorem~\ref{thm:main-det}, and Section~\ref{sec:verification} summarizes the deterministic verification suite and open problems.
+
+\section{Preliminaries, Rooted Density, and External Inputs}\label{sec:prelim}
+
+An \emph{$r$-graph} $H = (V(H), E(H))$ is a simple $r$-uniform hypergraph ($r \ge 2$). For $0 \le i < r$ and an $i$-set $I \subseteq V(H)$, its degree $d_H(I)$ is the number of edges of $H$ containing $I$; $\delta_{r-1}(H)$ and $\Delta_{r-1}(H)$ denote the minimum and maximum $(r-1)$-degrees (codegrees) of $H$. A \emph{copy} of $F$ means an unlabelled edge set isomorphic to $F$, with no automorphism multiplicity.
+
+\begin{definition}[Independent-Root Absorbers and Hereditary $r$-Density]\label{def:absorber-density}
+Let $F$ be an $r$-graph ($r \ge 2$). Given an $F$-divisible $r$-graph $L$ (the \emph{leave}), an \emph{$F$-absorber} for $L$ is an $r$-graph $A$ with $R := V(L) \subseteq V(A)$ such that $E(A[R]) = \varnothing$ (roots are independent) and both $A$ and $A \cup L$ admit exact edge-decompositions into copies of $F$.
+
+For any $r$-graph $H$ with prescribed root set $R \subseteq V(H)$ and any real $a > 0$, we write $m_r(H, R) \le a$ if both of the following hereditary inequalities hold for every subset $W \subseteq V(H)$:
+\begin{equation}\label{eq:hereditary-mr}
+e_H(W) \;\le\; a\,|W \setminus R|
+\qquad\text{and}\qquad
+e_H(W) - 1 \;\le\; a\,(|W| - r) \quad\text{whenever } |W| \ge r.
+\end{equation}
+The \emph{$F$-absorber density threshold} $\dabsr{r}(F)$ (written $\dabs(F)$ when $r = 2$) is the infimum of reals $a > 0$ such that for every integer $k \ge 1$ there exists $N = N(F, a, k)$ for which every $F$-divisible $r$-graph $L$ on at most $k$ vertices admits an $F$-absorber $A$ on at most $N$ vertices satisfying $m_r(A, V(L)) \le a$.
+\end{definition}
+
+When $A$ has rooted degeneracy at most $D_0$ relative to $R$ (meaning $V(A) \setminus R$ can be ordered $v_1, \dots, v_u$ so each $v_i$ is incident to at most $D_0$ edges whose remaining vertices lie in $R \cup \{v_1, \dots, v_{i-1}\}$), we immediately have $m_r(A, R) \le D_0$ (for $r = 2$ and $|W| \ge 2$, the first two vertices span at most $1$ edge).
+
+\begin{proposition}[Imported Finite Absorber Libraries]\label{prop:libraries}
+For each target $F$ in the first five rows of Table~\ref{tab:main-thresholds} with parameter $D$, we have $\dabsr{r}(F) \le D$: specifically, for $C_\ell$ ($\ell \ge 3$) and $K_{r+1}^{(r)}$ ($r \ge 3$) and general $K_q^{(r)}$ with $D_+$ this is proved in~\cite{Kurz2026a} (building on~\cite{DKP2024,DKP2024b}), while for $K_{2,t}$ ($t \ge 2$) and $K_q^{(r)}$ with $\dsus$ it is proved in Section~\ref{sec:deterministic-improvements} below. The loose-cycle row is proved in Section~\ref{sec:loose}.
+\end{proposition}
+
+\begin{definition}[Divisibility Residue Group $\Gamma$]\label{def:gamma}
+For a hypergraph clique $F = K_q^{(r)}$ on vertex set $[n]$, assign to every $i$-set $I \subseteq [n]$ ($0 \le i < r$) a cyclic coordinate $\Z / \binom{q-i}{r-i}\Z$. For a graph $F$ ($r = 2$) with $b = e(F)$ edges and degree gcd $g_F$, assign $\Z / b\Z$ to $\varnothing$ and $\Z / g_F\Z$ to each singleton $\{v\} \subseteq [n]$. Each $r$-edge $e \in \binom{[n]}{r}$ has an indicator vector $a_e$ with entry $1$ on every contained coordinate set and $0$ elsewhere. Let $\Gamma = \Gamma(F, n)$ be the finite abelian subgroup generated by $\{a_e : e \in \binom{[n]}{r}\}$. Its exponent $\exp(\Gamma)$ divides a constant $m = m(F)$, $\log |\Gamma| = O_F(n^{r-1})$, and an $r$-graph $H$ on $[n]$ is $F$-divisible if and only if $\sum_{e \in E(H)} a_e = 0$ in $\Gamma$.
+\end{definition}
+
+We collect the external results used as black boxes in Sections~\ref{sec:embedding}--\ref{sec:repairs}:
+\begin{itemize}[nosep]
+\item \textbf{Kim--Vu concentration (\cite[Theorem~3.10]{DKP2024}):} Let $Y$ be a nonnegative constant-degree multilinear polynomial in independent $\mathrm{Bernoulli}(z)$ variables with mean $M_0 := \E[Y]$ and maximum expected nonempty partial derivative $M_1$ (differentiating with respect to distinct variables). Except with superpolynomially small probability $n^{-\omega(1)}$, $|Y - M_0| \le (\log n)^{O(1)} \sqrt{(M_0 + M_1) M_1}$ (applied per homogeneous degree with parameter $\log^2 n$ and summed; variable counts are polynomial and weights act as multiplicities).
+\item \textbf{Refined hypergraph template (\cite[Theorem~1.7]{DelcourtPostle2024}):} For every $q > r \ge 3$ there exist an integer $C_{\mathrm{DP}} \ge 1$ and an $\varepsilon_{\mathrm{DP}} \in (0, 1)$ such that if $G$ is an $r$-graph on $[n]$ with $\delta(G) \ge (1 - \varepsilon_{\mathrm{DP}})n$ and $X \subseteq G$ satisfies $\Delta_{r-1}(X) \le n / C_{\mathrm{DP}}$, then there exists an $r$-graph $A_* \subseteq G$ edge-disjoint from $X$ together with a family $\calF_*$ of $q$-cliques in $X \cup A_*$ such that: (i) every $r$-edge of $X \cup A_*$ lies in at most $C_{\mathrm{DP}}$ members of $\calF_*$, (ii) $\Delta_{r-1}(A_*) \le C_{\mathrm{DP}} \max\{\Delta_{r-1}(X), n^{1 - 1/r}\log n\}$, and (iii) for every $K_q^{(r)}$-divisible $L \subseteq X$, $A_* \cup L$ decomposes into a subfamily of $\calF_*$.
+\item \textbf{Pseudorandom nibble (\cite[Theorem~1.2]{EhardGlockJoos2019}):} For every $\delta \in (0, 1)$ and $b \ge 2$, set $\varepsilon := \delta / (50 b^2)$. If a $b$-uniform hypergraph $\calH$ has maximum degree at most $\Delta$ (with $\Delta$ sufficiently large), maximum pair codegree at most $\Delta^{1 - \delta}$, $e(\calH) \le \exp(\Delta^{\varepsilon^2})$, and a family $\mathcal{W}$ of at most $\exp(\Delta^{\varepsilon^2})$ weight functions $\omega : E(\calH) \to \R_{\ge 0}$ each satisfying $\omega(E(\calH)) \ge \max_e \omega(e) \cdot \Delta^{1 + \delta}$, then $\calH$ contains a matching $\calM$ with $\omega(\calM) = (1 \pm \Delta^{-\varepsilon})\,\omega(E(\calH)) / \Delta$ simultaneously for all $\omega \in \mathcal{W}$.
+\item \textbf{Random regular graph sandwich (\cite[Theorem~1.1]{BehagueIlkovicMontgomery2025}):} For every fixed $\varepsilon_{\mathrm{sand}} > 0$, whenever $d / \log n \to \infty$ (with $nd$ even and $d < n$), there exists a coupling $G_- \subseteq G_{n,d} \subseteq G_+$ holding \whp\ where $G_- \sim G(n, p_*)$ and $G_+ \sim G(n, p^*)$ have binomial marginals $p_* \ge (1 - \varepsilon_{\mathrm{sand}}) d/n$ and $p^* \le (1 + \varepsilon_{\mathrm{sand}}) d/n$.
+\item \textbf{Lower coupling for random regular $r$-graphs (\cite[Theorem~1 and \S5]{DFRS2017}):} For every fixed $r \ge 3$ there exists $C = C(r) > 0$ such that whenever $r \mid nd$ and $C\bigl((d / n^{r-1} + \log n / d)^{1/3} + 1/n\bigr) \le \gamma < 1$, there exists a coupling $G^{(r)}(n, m) \subseteq \mathbb{G}^{(r)}(n, d)$ holding \whp\ with $m = (1 - \gamma)nd / r$ (with $\gamma$ adjusted slightly so $m$ is an integer).
+\item \textbf{Davenport constant bound (van Emde Boas--Kruyswijk~\cite{vanEmdeBoasKruyswijk1969}):} For any finite nontrivial abelian group $\Gamma$ of exponent $\exp(\Gamma)$, every sequence over $\Gamma$ of length at least $\exp(\Gamma)\bigl(1 + \log(|\Gamma| / \exp(\Gamma))\bigr)$ contains a nonempty zero-sum subsequence.
+\end{itemize}
+
+\section{Polynomial Concentration and Simultaneous Cell Embedding}\label{sec:embedding}
+
+Fix a target $F$ from Table~\ref{tab:main-thresholds} with parameter $D$ and fix $\varepsilon > 0$. Choose a constant $a > D$ sufficiently close to $D$ that every sampling rate $z$ bounded above and below by fixed positive constant multiples of $p \ge n^{-1/D + \varepsilon}$ satisfies
+\begin{equation}\label{eq:lambda-slack}
+z \;\ge\; n^{-1/a + \lambda}
+\end{equation}
+for a fixed constant $\lambda = \lambda(F, \varepsilon) > 0$ (shrinking $\varepsilon$ first if needed). All pattern types embedded in this section have bounded order, and constants in $O(\cdot)$ may depend on these finite pattern libraries.
+
+\subsection{Polynomial Counting Estimates in Thinned Near-Complete Hosts}\label{sec:poly-count}
+
+Let $H$ be a fixed rooted $r$-graph pattern with root set $R$, $u := |V(H) \setminus R|$ free vertices, $m := e(H)$ edges, independent roots ($E(H[R]) = \varnothing$), and $m_r(H, R) \le a$. Let $J'$ be a deterministic simple $r$-graph on $[n]$ with $\delta_{r-1}(J') \ge (1 - c')n$ for sufficiently small $c' > 0$, and let $J'_z$ be its $z$-thinning with $z$ obeying~\eqref{eq:lambda-slack}. For any fixed injective map of $R$ into $[n]$ and any bounded set of forbidden vertices, let $Y$ count injective embeddings of $H$ into $J'_z$ extending the roots and avoiding the forbidden vertices.
+
+\begin{lemma}[Rooted Pattern Concentration]\label{lem:rooted-count}
+Set $N := n^u z^m$. With superpolynomially high probability $1 - n^{-\omega(1)}$, simultaneously across any polynomial list of rooted requests of boundedly many types (satisfying $m_r(H, R) \le a$), every request has $Y = \Theta(N)$ valid embeddings in $J'_z$. Moreover, for every request, every free vertex $x \in V(H) \setminus R$, and every target vertex $v \in [n]$, under a uniformly random valid embedding of that request, $\Prb(\text{$x$ maps to $v$}) = n^{-\Omega(1)}$.
+\end{lemma}
+
+\begin{proof}
+Before thinning, greedy extension places each free vertex one by one: each previously placed $(r-1)$-tuple forbids at most $c' n$ vertices in $J'$, and there are boundedly many such tuples plus boundedly many forbidden vertices, so at least $\Omega(n^u)$ injective embeddings exist in $J'$. Hence $M_0 := \E[Y] = \Theta(N)$. If $m = 0$ (isolated free vertices only), the count is deterministic and the claims are immediate.
+
+For $m \ge 1$, consider any partial derivative fixing $i \ge 1$ edges of $H$. If their preimages contain $j$ free vertices, then the rooted test in~\eqref{eq:hereditary-mr} yields $i \le a j$, so the normalized expected derivative is at most
+\[
+O(n^{-j} z^{-i}) \;=\; O\bigl((n^{1/a} z)^{-i}\bigr) \;=\; O(n^{-\lambda i})
+\]
+by~\eqref{eq:lambda-slack}. Thus $M_1 = O(N n^{-\lambda})$, and Kim--Vu gives $|Y - M_0| \le (\log n)^{O(1)} N n^{-\lambda/2} = o(N)$ with probability $1 - n^{-\omega(1)}$. If in addition one free vertex $x$ is prescribed to map to a fixed vertex $v \in [n]$, the resulting count $Y_{x \to v}$ has mean $O(N/n)$. Any partial derivative of $Y_{x \to v}$ fixing $i \ge 1$ edges uses $j$ free vertices (at most one of which is $x$) and therefore has expectation at most $O(N n^{-j} z^{-i}) = O(N n^{-\lambda i})$ if $x$ belongs to those $j$ vertices, and at most $O((N/n) n^{-j} z^{-i}) = O(N n^{-1 - \lambda i})$ otherwise. Hence $M_1(Y_{x \to v}) = O(N n^{-\min(1, \lambda)})$, so Kim--Vu yields $Y_{x \to v} = O(N n^{-\min(1, \lambda)/2} (\log n)^{O(1)})$. Dividing by $Y = \Omega(N)$ gives $\Prb(\text{$x$ maps to $v$}) = n^{-\Omega(1)}$.
+\end{proof}
+
+\subsection{The Simultaneous Cell-Embedding Lemma}\label{sec:embed-lemma}
+
+Suppose we are given a list of rooted requests of boundedly many types, each satisfying $m_r(H, R) \le a$ and having independent roots, together with a list of bounded-size groups called \emph{cells}. Each cell specifies boundedly many requests (listing any request at most once) together with a bounded set of fixed vertices containing all roots of its requests. Each request belongs to boundedly many cells. Write $s := \sigma p$ and $z := \zeta p$ for fixed positive constants $\sigma, \zeta$ with $z$ obeying~\eqref{eq:lambda-slack}. Assume that the fixed vertex sets of the cells (and hence the root sets of the requests) satisfy the degree and codegree profile
+\begin{equation}\label{eq:cell-profile}
+\text{\# of sets containing any given $h$-set} \;\le\;
+\begin{cases}
+C s n^{r - h} & (0 \le h < r),\\
+(\log n)^C & (h = r),
+\end{cases}
+\end{equation}
+for some constant $C > 0$ (constant factors in the $h = r$ bound can be absorbed by increasing $C$).
+
+\begin{lemma}[Simultaneous Cell-Embedding Lemma]\label{lem:cell-embed}
+If $\sigma / \zeta$ is sufficiently small (depending on $F$, the finite request/cell types, $c'$, and $C$, with $c'$ small enough for Lemma~\ref{lem:rooted-count}), then \whp\ in $J'_z$ we can select one valid embedding per request so that:
+\begin{enumerate}[label=(\arabic*),nosep]
+\item all selected embeddings are pairwise edge-disjoint;
+\item inside every cell, all free vertex images of its requests are mutually distinct and disjoint from the cell's fixed vertices;
+\item the \emph{expanded} cell vertex sets (each cell's fixed vertices together with all free images of its requests, counting vertices shared by design once) satisfy~\eqref{eq:cell-profile} with a larger constant $C' = C'(F, \text{types}, c', C)$ independent of $\sigma$ and $\zeta$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+First expose $J'_z$. By Lemma~\ref{lem:rooted-count}, \whp\ every request $q$ has $\Omega(N_q)$ valid embeddings in $J'_z$ and single-image probability $n^{-\Omega(1)}$.
+
+\smallskip
+\noindent\emph{Step 1: Edge-usage probability sums.} For each potential edge $f \in E(J')$, let $U_f$ be the sum over all requests $q$ of the number of valid embeddings of $q$ using $f$ (ignoring the indicator of $f$ itself), divided by $N_q$. If an embedding places $h$ fixed roots of $q$ inside $f$, then $h < r$ (by root independence); there are $O(s n^{r-h})$ such requests by~\eqref{eq:cell-profile} and each contributes $O(n^{-(r-h)} z^{-1})$ to $\E[U_f]$, giving $\E[U_f] = O(s/z)$.
+
+For a partial derivative of $U_f$ fixing $i \ge 1$ additional edges besides $f$, let $w$ be the vertex count of the union of $f$ and these $i$ edges, and let $h$ be the number of those $w$ vertices that are fixed roots. There are $O(1)$ placement types on these $w$ vertices.
+\begin{itemize}[nosep]
+\item If $h < r$,~\eqref{eq:cell-profile} gives $O(s n^{r-h})$ requests, and the remaining $w - h$ free vertices contribute $O(n^{-(w-h)} z^{-i-1})$. Applying the ordinary test in~\eqref{eq:hereditary-mr} to the $i + 1$ edges gives $i \le a(w - r)$, so the normalized derivative is
+\[
+O(s n^{r - w} z^{-i - 1}) \;=\; O\bigl((s/z) n^{-\lambda i}\bigr).
+\]
+\item If $h \ge r$,~\eqref{eq:cell-profile} gives $(\log n)^{O(1)}$ requests, and the rooted test in~\eqref{eq:hereditary-mr} on the $i + 1$ edges gives $i + 1 \le a(w - h)$, so the normalized derivative is at most
+\[
+(\log n)^{O(1)} n^{-(w - h)} z^{-i - 1} \;\le\; (\log n)^{O(1)} n^{-\lambda(i + 1)}.
+\]
+\end{itemize}
+By Kim--Vu, \whp\ simultaneously for all $f$, under independent uniform valid embeddings of all requests, the sum over requests of the probabilities of using $f$ is $O(s/z) + o(1)$.
+
+\smallskip
+\noindent\emph{Step 2: Expanded-cell $t$-set expectations.} Fix any $t$-set $U \subseteq [n]$ with $1 \le t \le r$. We bound the sum $S_U$ over all cells $\gamma$ (not already containing $U$ among their fixed vertices, since cells already containing $U$ are counted deterministically by~\eqref{eq:cell-profile}) of the probability that independent uniform embeddings of the requests in $\gamma$ are mutually injective (and avoid $\gamma$'s fixed vertices) and cover $U$. Up to a constant factor from the denominators $\Omega(N_q)$, $S_U$ is bounded by the count of simultaneous injective embeddings of all requests of $\gamma$ covering $U$, divided by $\prod_{q \in \gamma} N_q$, summed over $\gamma$.
+
+Observe that the union pattern $H_\gamma$ of all requests in a cell $\gamma$, rooted at all fixed vertices of $\gamma$, satisfies both tests of~\eqref{eq:hereditary-mr} at $a$: each request is independent on its roots and different requests have disjoint free positions, so the rooted test sums directly, and for the ordinary test we charge the first request containing a selected edge by its ordinary bound and every subsequent request by its rooted bound.
+
+For the mean $\E[S_U]$, if $h < t$ vertices of $U$ are fixed in $\gamma$,~\eqref{eq:cell-profile} supplies $O(s n^{r-h})$ cells, and the remaining $t - h$ vertices of $U$ placed on free positions contribute $O(n^{-(t-h)})$, yielding $\E[S_U] = O(s n^{r-t})$ with a constant depending only on the input types, $C$, and the dense-host extension constant (independent of $\sigma, \zeta$). For a derivative fixing $i \ge 1$ edges, let $w$ be the vertex count of the union of $U$ and those $i$ edges, and let $h$ be the number of those $w$ vertices fixed in $\gamma$.
+\begin{itemize}[nosep]
+\item If $h < r$, the ordinary bound on the $i$ edges gives $i - 1 \le a(w - r)$, yielding derivative bound
+\[
+O(s n^{r - w} z^{-i}) \;=\; O\bigl((s/z) n^{-\lambda(i - 1)}\bigr).
+\]
+\item If $h \ge r$, the rooted bound gives $i \le a(w - h)$, yielding derivative bound at most $(\log n)^{O(1)} n^{-\lambda i}$.
+\end{itemize}
+For $t < r$, $s n^{r - t} \ge s n$ grows polynomially in $n$, so the $O(s/z)$ derivative bound at $i = 1$ gives only a lower-order deviation against $s n^{r-t}$ for any fixed rates $\sigma, \zeta$; hence Kim--Vu gives $S_U \le C_1 s n^{r - t}$ with $C_1$ independent of $\sigma, \zeta$. For $t = r$, Kim--Vu gives $S_U \le (\log n)^{C_1}$. The $t = 0$ bound is unchanged.
+
+\smallskip
+\noindent\emph{Step 3: Local lemma and conditional tail bounds.} Condition on a good exposure of $J'_z$ satisfying Steps~1--2, and sample one valid embedding independently and uniformly for each request. Define two classes of bad events: (a) pairwise edge collisions between two requests using a common edge $f$, and (b) non-injectivity (or collision with a fixed vertex) inside a cell. Conditioning on a fixed request's embedding, its sum of edge-collision probabilities is $O(s/z) + o(1)$ by Step~1, and its sum of cell non-injectivity probabilities is $n^{-\Omega(1)}$ by Lemma~\ref{lem:rooted-count} and bounded cell incidence. Each bad event depends on boundedly many request variables. Thus for sufficiently small $\sigma/\zeta$, setting the asymmetric variable Lov\'asz Local Lemma parameter of each bad event $B$ to $x(B) := 2\Prb(B)$ satisfies $\sum_{B \ni q} x(B) \le 1/2$ for every request $q$, and since $\prod (1 - x_i) \ge 1 - \sum x_i$, all LLL conditions hold with positive probability $\Prb(\bigcap \overline{B}) > 0$.
+
+Furthermore, conditional on the good event $\calG := \bigcap \overline{B}$ (all bad events avoided), any event $E$ depending on $j$ request variables has conditional probability
+\[
+\Prb(E \mid \calG) \;\le\; 2^j \Prb(E).
+\]
+Indeed, dropping all bad events touching those $j$ variables from the numerator by independence and lower-bounding the conditional probability of avoiding those neighbouring bad events in the denominator by $\prod_{q \in \mathrm{vars}(E)} (1 - \sum_{B \ni q} x(B)) \ge 2^{-j}$ yields the factor $2^j$.
+
+To verify condition~(3), colour the intersection graph on cells (joining two cells that share a request variable) properly with $K = O(1)$ colours (valid by bounded degree). Fix a $t$-set $U$ ($1 \le t \le r$) and one colour class $\calC$. Within $\calC$, the indicators $I_\gamma$ that cell $\gamma$ is injective and covers $U$ are mutually independent in the unconditioned product space, with $\sum_{\gamma \in \calC} \Prb(I_\gamma = 1) \le M$ (where $M = C_1 s n^{r-t}$ for $t < r$, and $M = (\log n)^{C_1}$ for $t = r$). For every $k \ge 1$, summing over $k$-subsets of $\calC$ and using the $2^{O(k)}$ conditional inflation gives
+\[
+\Prb\Bigl(\sum_{\gamma \in \calC} I_\gamma \ge k \;\Big|\; \calG\Bigr) \;\le\; \frac{2^{O(k)} M^k}{k!}.
+\]
+Choosing $k$ to be a sufficiently large constant multiple of $M + \log^2 n$ makes this probability $n^{-\omega(1)}$, so a union bound over all $U$ and all $K$ colours shows that with positive conditional probability every expanded cell set obeys~\eqref{eq:cell-profile} with a constant $C'$ independent of $\sigma$ and $\zeta$ (for $t = r$, increasing the logarithmic exponent absorbs all constant factors). Thus there is no circularity in choosing slice sizes, completing the proof.
+\end{proof}
+
+\section{Sparse Omni-Absorbers for Hypergraphs and Graphs}\label{sec:omni}
+
+Let $X$ be a fixed simple $r$-graph on $[n]$ with $\Delta_{r-1}(X) \le C_0 s n$ (where $s = \theta p$, and for hypergraph cliques we also assume $C_0 \theta \le 1/C_{\mathrm{DP}}$, so $\Delta_{r-1}(X) \le n/C_{\mathrm{DP}}$). Expose two successive fresh slices $S_1, S_2$ at rates constant multiples of $p$, disjoint from $X$ and all previously exposed edges, assuming that at each exposure the remaining deterministic host still has minimum codegree at least $(1 - c')n$ for sufficiently small $c' > 0$. Constants in this section are fixed before choosing $s/p$ (i.e.\ $\theta/\eta$) sufficiently small; each application of Lemma~\ref{lem:cell-embed} in slice two is conditional on slice one.
+
+\begin{proposition}[Sparse Omni-Absorber]\label{prop:omni}
+For every target $F$ in the first five rows of Table~\ref{tab:main-thresholds} (loose cycles are treated in Section~\ref{sec:loose}), if $s/p$ is sufficiently small (and $C_0 \theta \le 1/C_{\mathrm{DP}}$ for hypergraph cliques), then \whp\ $S_1 \cup S_2$ contains an $r$-graph $A$ edge-disjoint from $X$ such that
+\begin{equation}\label{eq:omni}
+A \cup L \quad\text{admits an exact $F$-decomposition for every $F$-divisible $L \subseteq X$.}
+\end{equation}
+In particular, taking $L = \varnothing$, $A$ itself admits an $F$-decomposition.
+\end{proposition}
+
+\subsection{Hypergraph Cliques}\label{sec:omni-hyper}
+
+\begin{proof}[Proof of Proposition~\ref{prop:omni} for $F = K_q^{(r)}$, $q > r \ge 3$]
+Because $C_0 \theta \le 1/C_{\mathrm{DP}}$, we have $\Delta_{r-1}(X) \le C_0 \theta p n \le n / C_{\mathrm{DP}}$, so the Delcourt--Postle refined template theorem~\cite[Theorem~1.7]{DelcourtPostle2024} applies to $X$ in $K_n^{(r)}$, which meets the minimum-degree hypothesis. Let $A_*$ be the resulting template edge-disjoint from $X$, with allowed $q$-clique family $\calF_*$ of edge multiplicity at most $C_{\mathrm{DP}}$. Since $D \ge r$ for the hypergraph clique $F = K_q^{(r)}$ under consideration (the loose-cycle row has $D < 1$ and is not treated in this proof), we have $sn \gg n^{1 - 1/r}\log n$, so $\Delta_{r-1}(A_*) = O(sn)$. Declare each $q$-set in $\calF_*$ to be a cell; its fixed vertex sets obey~\eqref{eq:cell-profile} by bounded multiplicity on $r$-sets and the $O(sn)$ codegree bound on $A_* \cup X$ (summing over extensions for $h < r$).
+
+For every edge $f \in E(A_*)$, introduce a \emph{fake edge} in the sense of Henderson and Postle~\cite{HendersonPostle2025}: formally complete $f$ to a $q$-set $Q_f$ by adding $q - r$ fresh auxiliary vertices, and for each $r$-subset $g \subseteq Q_f$ with $g \neq f$, attach a fresh $q$-clique $Q_g$ rooted at $g$ and delete the single edge $g$. Keep only the $(\binom{q}{r} - 1)^2$ edges of these attached punctured cliques (omitting $f$ and every $g$). Viewed in the residue group $\Gamma$, the sum of residues of a fake edge equals $-\sum_{g \neq f} a_g = a_f$ on \emph{every} $i$-set ($0 \le i < r$), including $i$-sets touching auxiliary vertices.
+
+Each fake-edge request is rooted at $f$ (independent roots) and is built by concatenating $q - r$ isolated vertices followed by $\binom{q}{r} - 1$ punctured $q$-cliques rooted at their missing $r$-edges; each punctured clique has rooted and ordinary $r$-density $\frac{\binom{q}{r} - 1}{q - r}$ (since $\frac{\binom{j}{r} - 1}{j - r}$ is increasing in $j > r$, as successive binomial increments $\binom{j}{r-1}$ increase). Since $\frac{\binom{q}{r} - 1}{q - r} \le D$ for every hypergraph clique row of Table~\ref{tab:main-thresholds} (for $K_{r+1}^{(r)}$ it is $r \le 2^r - 1$; for $K_q^{(r)}$ with $q \ge 5$, $\dsus$ and $D_+$ both dominate it), every fake-edge request satisfies $m_r(H, f) \le a$. Their roots obey~\eqref{eq:cell-profile} by simplicity and $\Delta_{r-1}(A_*) = O(sn)$.
+
+Embed all fake-edge requests simultaneously into slice $S_1$ via Lemma~\ref{lem:cell-embed}, grouping into each cell $\gamma \in \calF_*$ the fake-edge requests for all edges of $\gamma \cap A_*$. Replacing every template edge $f \in E(A_*)$ by its embedded fake edge turns each cell $\gamma \in \calF_*$ into a bounded-order $K_q^{(r)}$-divisible $r$-graph $L_\gamma$ (retaining actual edges of $X$), and the expanded cell vertex sets still satisfy~\eqref{eq:cell-profile} with a constant independent of $\theta, \eta$.
+
+In slice $S_2$, request one private constant-order $K_q^{(r)}$-absorber (from Proposition~\ref{prop:libraries}, satisfying $m_r \le a$) rooted on the entire expanded vertex set of each cell $\gamma \in \calF_*$ (adding isolated roots as needed so roots are independent). By Lemma~\ref{lem:cell-embed}, embed all these private absorbers edge-disjointly into $S_2$. Define $A$ to be the union of all embedded fake edges (from $S_1$) and all private absorbers (from $S_2$). Given any $K_q^{(r)}$-divisible $L \subseteq X$, take the template decomposition $\calF_L \subseteq \calF_*$ of $A_* \cup L$. The cells in $\calF_L$ partition $L$ together with all embedded fake edges; switching ON the private absorbers of cells in $\calF_L$ and OFF those of $\calF_* \setminus \calF_L$ yields an exact $K_q^{(r)}$-decomposition of $A \cup L$. No edge of $A_*$ itself need appear in $S_1 \cup S_2$.
+\end{proof}
+
+\subsection{Floor-Free Graph Omni-Absorber for Degree GCD One or Two}\label{sec:omni-graph}
+
+For $F \in \{C_\ell : \ell \ge 3\} \cup \{K_{2,t} : t \ge 2\}$, we construct an omni-absorber directly without invoking a graph template, completely avoiding any $\sqrt{n}\log n$ degree floor. Write $\Delta := \lceil C_0 s n \rceil$ (increasing $C_0 \ge 1$ if needed), and fix $0 < \kappa < 1$ such that $\Delta \ge n^\kappa$ (possible since $D > 1$ gives $sn \ge n^{1 - 1/D + \varepsilon/2}$).
+
+\begin{proof}[Proof of Proposition~\ref{prop:omni} for $F \in \{C_\ell, K_{2,t}\}$]
+We build an abstract system of bounded-size cells. Some sides of cells are \emph{real} edges of $X$ (each real edge appearing in one cell, carrying bit $1_{e \in L}$); other sides are \emph{links} joining two cells on the same unordered pair of vertices (a binary bit on a link contributes that bit to both endpoints in \emph{each} incident cell). If $g_F = 1$ (odd $K_{2,t}$), simply assign each real edge of $X$ its own $2$-vertex cell and skip the parity construction below, proceeding directly to the size-modulo-$b$ correction.
+
+\smallskip
+\noindent\textbf{Step 1: Parity polygons and group graph $Y$ ($g_F = 2$).}
+At each nonisolated vertex $u \in V(X)$, order its incident edges $e_1, \dots, e_d$ in $X$ and assign each incidence a distinct private \emph{port} vertex $w_i = w(u, e_i)$. Partition $e_1, \dots, e_d$ into consecutive groups of size at most $B := \lfloor n^{\kappa/2} \rfloor$ (filling all groups except possibly the last), and assign each group a private \emph{group} vertex $g_i = g(u, e_i)$ (constant within each group). Form a simple graph $Y$ on all group vertices by placing one edge between $g(u, e)$ and $g(v, e)$ for every $e = uv \in E(X)$, plus one edge between consecutive group vertices at each $u \in V(X)$. Simplicity of $Y$ follows from simplicity of $X$, and
+\[
+|V(Y)| \;=\; O(n + n\Delta / B),
+\qquad
+|E(Y)| \;=\; O(n\Delta),
+\qquad
+\Delta(Y) \;\le\; B + 2.
+\]
+For any even subgraph $L \subseteq X$, write $l_i := 1_{e_i \in L}$ and prefix parities $b_i := \sum_{j \le i} l_j \bmod 2$ at $u$, so $b_0 = b_d = 0$. Create the following abstract polygon cells (the stated bits specify a feasible witness for a given $L$; the fixed cell system does not depend on $L$):
+\begin{itemize}[nosep]
+\item For each $e = uv \in E(X)$, the quadrilateral $(u, v, w(v, e), w(u, e))$ with bit $1_{e \in L}$, whose side $uv$ is the real edge $e$.
+\item At each $u$ and $1 \le i < d$, the triangle $(u, w_i, w_{i+1})$ with bit $b_i$.
+\item At each $u$ and $1 \le i < d$, the polygon $(w_i, w_{i+1}, g_{i+1}, g_i)$ (suppressing the repeated vertex when $g_i = g_{i+1}$, making a triangle) with bit $b_i$.
+\item For each $e = uv \in E(X)$, the quadrilateral $(w(u, e), w(v, e), g(v, e), g(u, e))$ with bit $1_{e \in L}$.
+\end{itemize}
+Because every polygon carries a single bit on all its sides, every vertex in every cell has even incidence. On every auxiliary pair other than edges of $Y$, the bits across incident polygons sum to $0 \pmod 2$ (either two copies of the same bit, or $b_{i-1} + b_i \equiv l_i \pmod 2$). Summing over each group shows that the group--group pairs with total bit $1 \pmod 2$ form an \emph{even subgraph} $L_Y \subseteq Y$.
+
+\smallskip
+\noindent\textbf{Step 2: Low-congestion spanning cycle list of $Y$ and bounded-load ear clipping.}
+We construct a fixed list of simple cycles in $Y$ spanning the binary cycle space of $Y$, with total length $O(n\Delta)$ and multiplicity $O(\log^2 n)$ per edge (compare~\cite{Knauer2026}):
+\begin{itemize}[nosep]
+\item \emph{Phase 1 (short cycles):} Fix an integer $k > 8/\kappa$. Initialize all edge weights in $Y$ to $1$. While $Y$ contains a cycle of length at most $2k + 1$, record that cycle, delete a maximum-weight edge of the cycle from $Y$, and multiply the weight of each surviving edge of the cycle by $1 + \frac{1}{2k+1}$. Total weight never increases (initially $|E(Y)| = O(n\Delta)$), so every edge appears in $O_k(\log n)$ recorded cycles. When Phase~1 stops, the residual graph $Y'$ has girth $> 2k + 1$, hence $|E(Y')| = O(|V(Y)|^{1 + 1/k} + |V(Y)|)$ (pruning to minimum degree at least half the average and growing a BFS tree to depth $k$). Because $|V(Y)| = O(n\Delta n^{-\kappa/2})$ and $k > 8/\kappa$, we have $|E(Y')| \log^2 n = O(n\Delta)$.
+\item \emph{Phase 2 (residual spanning):} Reset all weights on $Y'$ to $1$. Repeatedly prune leaves and isolates and suppress maximal degree-$2$ paths into single multigraph edges whose weight is the sum of their constituent edge weights. If an isolated cycle component appears, record and remove it. Otherwise the suppressed multigraph has minimum degree $\ge 3$, so BFS finds a cycle (possibly a loop or parallel pair) of length at most $K = O(\log n)$. Record its expanded simple cycle in $Y'$, remove the heaviest whole suppressed path on that cycle, and multiply the weights of all surviving original edges on that cycle by $1 + 1/K$. Again total weight never increases, so each original edge of $Y'$ appears in $O(\log^2 n)$ Phase-2 cycles. At every deletion step in both phases, any even subgraph has constant membership along a suppressed path and can be cleared on the deleted edge or path by adding the recorded cycle; thus the recorded cycles span the entire cycle space of $Y$.
+\end{itemize}
+
+Express $L_Y$ as a binary sum of recorded cycles. For each recorded cycle $(v_0, v_1, \dots, v_{L-1})$ in the fixed list, introduce a private inner copy $(u_0, u_1, \dots, u_{L-1})$, attach $L$ quadrilateral cells $(v_i, v_{i+1}, u_{i+1}, u_i)$ (indices mod $L$), and triangulate the inner $L$-gon by \emph{alternating-end ear clipping}: maintaining the remaining linear list of inner vertices, alternately add the triangle $(\text{last}, \text{first}, \text{second})$ and delete $\text{first}$, then add $(\text{second-last}, \text{last}, \text{first})$ and delete $\text{last}$, repeating until three vertices remain (which form the final triangle). Every inner vertex enters at most three triangles (once it becomes an endpoint of the remaining list, it is removed within two clips), preventing fan blow-up. Giving all cells of a recorded cycle's filling the binary coefficient of that cycle cancels all inner sides mod $2$ and cancels $L_Y$ on the boundary. Thus \emph{every} auxiliary pair now has even total bit across all its polygon occurrences.
+
+\smallskip
+\noindent\textbf{Step 3: Linking occurrences and abstract load bounds.}
+For each auxiliary pair $e$ appearing in $h$ polygon cells, connect each occurrence to its own new $2$-vertex link cell on $e$, and connect those $h$ new cells linearly in order by links on $e$ carrying the successive prefix parities mod $2$. Because the total parity is $0$, all incidences (including $h = 1$) are even and every cell has boundedly many link ends.
+
+Counting the abstract system: there are $O(n\Delta)$ cells in total; each original vertex lies in $O(\Delta)$ cells; each auxiliary vertex lies in $O((B + 2)\log^2 n)$ cells; and each unordered abstract pair of vertices lies in $O(\log^2 n)$ cell vertex sets (including non-sides). Indeed, two original vertices co-occur only in their real edge's cell; port vertices and inner vertices have bounded incidence before linking; two group vertices co-occur only if adjacent in $Y$ (with $O(\log^2 n)$ recorded-cycle multiplicity); no original vertex shares a polygon with a group vertex; and link cells repeat only actual sides.
+
+\smallskip
+\noindent\textbf{Step 4: Sequential random vertex placement.}
+Keep all original vertex labels fixed in $[n]$. Place all auxiliary vertices one by one sequentially, choosing each label uniformly from $[n]$ minus the labels of all previously placed co-cell neighbours (since each auxiliary vertex has $O((B + 2)\log^2 n) = o(n)$ co-cell neighbours, at least $n/2$ choices remain at every step). We verify that with positive probability (in fact \whp) the resulting placement gives $O(\Delta)$ cells per label and $(\log n)^{O(1)}$ cells per unordered label pair:
+\begin{itemize}[nosep]
+\item \emph{Single-label load:} For a fixed label $x \in [n]$, the sum of incoming cell-incidence weights over all auxiliary vertices is $O(n\Delta)$, each individual weight is at most $W := O((B + 2)\log^2 n)$, and at each step the conditional probability of choosing $x$ is at most $2/n$. Evaluating the exponential moment with parameter $1/W$ and using $e^t - 1 \le 2t$ on $[0, 1]$ shows that the probability of exceeding a sufficiently large constant multiple of $\Delta$ is at most $\exp(-\Omega(\Delta / W)) = n^{-\omega(1)}$ because $\Delta / W = \Omega(n^{\kappa/2} / \log^2 n)$ grows polynomially.
+\item \emph{Neighbour multiplicities:} For each auxiliary vertex and each label $x$, the same $2/n$ conditional bound and a union bound over $j$-subsets of its $O((B + 2)\log^2 n)$ co-cell neighbours show that at most $O(\log n)$ distinct neighbours receive label $x$ \whp\ (plus at most one original neighbour with label $x$).
+\item \emph{Pair loads:} For any ordered pair of distinct labels $(x, y)$, on the first good event there are at most $O(\Delta)$ placement steps whose vertex has a previously placed co-cell neighbour labelled $x$ (stop counting at that deterministic cap). At these predictably selected steps, the conditional probability of placing $y$ is at most $2/n$, so the probability of at least $j$ hits is at most $\binom{O(\Delta)}{j}(2/n)^j$, yielding $O(\log n)$ hits simultaneously for all pairs \whp\ Each hit contributes $O(\log^3 n)$ cells (from the $O(\log n)$ neighbour bound times the $O(\log^2 n)$ abstract-pair bound). Accounting for reverse order and original pairs yields $(\log n)^{O(1)}$ cells per label pair.
+\end{itemize}
+Fix one successful placement. Its cells and links obey~\eqref{eq:cell-profile} (every link joins two co-cell vertices, so its endpoints are distinct and inherit the cell pair bound).
+
+\smallskip
+\noindent\textbf{Step 5: Implementing parity links and edge counts mod $b$ in two slices.}
+For each link between endpoints $u, v$, request two separate private paths of length $b$ between $u$ and $v$. For link bit $1$, assign one path to each incident cell; for bit $0$, assign both paths to one cell. In both cases parity contributions match and path lengths are $0 \pmod b$. To balance edge counts mod $b$, order all cells in a line and at each adjacent gap request $b$ separate free cycles of length $b + 1$ (no fixed roots), each assignable to either adjacent cell. Free cycles preserve vertex parities; sweeping left to right, assign between $0$ and $b - 1$ cycles from each gap to clear the current cell's edge count mod $b$ and send the rest right. The final cell clears automatically because $b \mid e(L)$ and every link contributes $0 \pmod b$. (Empty systems require nothing.)
+
+Every length-$b$ path rooted at both ends has rooted $2$-density $b/(b - 1)$ and ordinary $2$-density $1$; every free $(b + 1)$-cycle has ordinary $2$-density $b/(b - 1)$ and rooted $2$-density $1$. Since $b/(b - 1) \le D$ for every $C_\ell$ ($\ell \ge 3$) and $K_{2,t}$ ($t \ge 2$), all requests satisfy $m_2(H, R) \le a$. Embed all paths and free cycles in slice $S_1$ via Lemma~\ref{lem:cell-embed}, grouping into each cell all potential incident pieces (including both allocation choices on every link and gap). Each request belongs to at most two cells, and every cell has bounded expanded size, hence only $O(1)$ possible divisible subgraphs can occur at a cell. In slice $S_2$, embed one private constant-order $F$-absorber (from Proposition~\ref{prop:libraries}) for each such divisible option at every cell, rooted on the expanded cell vertex set (with isolated roots added), again via Lemma~\ref{lem:cell-embed}. For any $F$-divisible $L \subseteq X$, activating the unique chosen option's absorber at each cell and switching all other absorbers OFF uses every piece of $S_1$ once and decomposes $A \cup L$.
+\end{proof}
+
+\section{Regularization, Nibble, Cover-Down, and Random Regular Graphs}\label{sec:nibble}
+
+We now assemble the global packing engine for Theorem~\ref{thm:main-global} and the random $d$-regular decomposition of Theorem~\ref{thm:main-graphs}(2).
+
+\paragraph{Non-circular hierarchy of constants.}
+Fix $F$ (uniformity $r$, order $v$, edge count $b$, parameter $D$) and $\varepsilon > 0$. Choose the constants strictly in the following order:
+\begin{enumerate}[label=(\arabic*),nosep]
+\item $a > D$ (and $\lambda > 0$) satisfying~\eqref{eq:lambda-slack};
+\item the finite constant-order absorber library from Proposition~\ref{prop:libraries} at density $\le a$;
+\item the dense-host thresholds $c' > 0$ (for Lemma~\ref{lem:rooted-count} and Proposition~\ref{prop:omni}) and $\xi > 0$ (for Lemma~\ref{lem:near-unit} below);
+\item $c > 0$ and $\eta > 0$ sufficiently small relative to $c'$ and $\xi$;
+\item finally $\theta > 0$ sufficiently small relative to $\eta$ (so $\theta/\eta$ satisfies Lemma~\ref{lem:cell-embed} and Proposition~\ref{prop:omni}) and also satisfying $C_0 \theta \le 1/C_{\mathrm{DP}}$ (so $\Delta_{r-1}(X) \le n / C_{\mathrm{DP}}$ for Delcourt--Postle Theorem~1.7 even when $p = \Theta(1)$).
+\end{enumerate}
+
+Set $d_0 := v - r$ and $\Lambda := n^{d_0} p^{b - 1}$. Note that the ordinary $r$-density of $F$ is at most $D$: for $C_\ell$ it is $\frac{\ell - 1}{\ell - 2} < \frac{\ell}{\ell - 2}$, for $K_{2,t}$ it is $\frac{2t - 1}{t} < 2$ (by monotonicity of $(ij - 1)/(i + j - 2)$ on complete bipartite subgraphs), and for $K_q^{(r)}$ it is $\frac{\binom{q}{r} - 1}{q - r} \le D$. Hence $\Lambda = n^{d_0} p^{b - 1} \ge n^{\Omega(1)}$ grows polynomially in $n$.
+
+\paragraph{Six-category slice decomposition.}
+Colour the edges of $J$ independently into six disjoint categories with marginal probabilities
+\[
+\theta p, \quad \theta p, \quad \eta p, \quad \eta p, \quad (1 - 2\theta - 2\eta)p, \quad 1 - p.
+\]
+Denote the first four slices by $X_0, X_1, S_1, S_2$, their union by $S := X_0 \cup X_1 \cup S_1 \cup S_2$, the fifth slice by $P$, and the reserve union by $X := X_0 \cup X_1$, so $G = S \cup P$ has law $J_p$ and $X_0$ has marginal law $J_{\theta p}$. Each successive exposure is an independent thinning of the remaining unused edges of $J$ at the corresponding conditional rate. By Chernoff's bound, \whp\ $\Delta_{r-1}(S) = O(\eta p n)$ and $\Delta_{r-1}(X) \le C_0 \theta p n$ for a fixed constant $C_0$. Apply Proposition~\ref{prop:omni} before exposing $P$ to obtain an omni-absorber $A \subseteq S_1 \cup S_2$ for $X$. Set
+\[
+H \;:=\; J - S,
+\qquad
+I \;:=\; S \setminus (X \cup A),
+\qquad
+\rho \;:=\; \frac{(1 - 2\eta - 2\theta)p}{1 - (2\eta + 2\theta)p}.
+\]
+Conditional on the history of $S$, we have $P \sim H_\rho$ with $\rho = \Theta(p)$ and $\delta_{r-1}(H) \ge (1 - c - O(\eta p))n$. Our task is to cover $M := I \cup P$ exactly using copies of $F$ in $M \cup X_1$ (note that $I$ cannot be discarded).
+
+\subsection{Near-Unit Demands on Dense Hosts}\label{sec:near-unit}
+
+\begin{lemma}[Elementary Fractional Regularization]\label{lem:near-unit}
+For every $F$ in Table~\ref{tab:main-thresholds}, there exists $\xi = \xi(F) > 0$ such that on any simple $r$-graph $H$ on $[n]$ with $\delta_{r-1}(H) \ge (1 - \xi)n$, any edge demand vector $\mathbf{d} \in [1 - \xi, 1 + \xi]^{E(H)}$ can be realized by nonnegative weights $w(Q) = O_F(n^{-d_0})$ on copies $Q$ of $F$ in $H$.
+\end{lemma}
+
+\begin{proof}
+First verify that on a complete host $K_m^{(r)}$ of sufficiently large constant order $m$ ($m \ge q + r$ for $K_q^{(r)}$; $m \ge v + 2$ for our graphs), the edge-indicator vectors of copies of $F$ span $\R^{E(K_m^{(r)})}$. For $F = K_q^{(r)}$, suppose a real weighting $\alpha$ on $E(K_m^{(r)})$ sums to $0$ on every $q$-set. Subtracting the equations on two $q$-sets differing by a swap $\{x, y\}$ shows that the difference function on $(r - 1)$-sets outside $\{x, y\}$ sums to $0$ on every $(q - 1)$-set; inducting down to uniformity $0$ (using $m \ge q + r$) forces equality across every vertex swap, hence constancy and $\alpha \equiv 0$. For $F \in \{C_\ell, K_{2,t}\}$, averaging all copies of $F$ inside a fixed $v$-set yields a positive multiple of the indicator of $K_v$, reducing to the clique case $K_v^{(2)}$. For every remaining $F$ in Table~\ref{tab:main-thresholds}, including loose cycles, $F$ has no isolated vertices, so averaging all copies of $F$ inside a fixed $v$-set yields a positive multiple of $K_v^{(r)}$ and the same swap induction applies. Fix signed real representations of all unit edge vectors on $K_m^{(r)}$.
+
+Now start with uniform weight on all copies of $F$ in $H$ equal to the reciprocal of the number of copies of $F$ through a fixed edge in $K_n^{(r)}$ (so $w_0 = \Theta_F(n^{-d_0})$). Because $\delta_{r-1}(H) \ge (1 - \xi)n$, a union bound over missing edges in a random extension of any edge $e \in E(H)$ gives initial load $1 - O_F(\xi)$ on every $e \in E(H)$. For each edge $e \in E(H)$, distribute its signed discrepancy $d_e - \mathrm{load}_0(e) = O_F(\xi)$ equally over all complete $m$-cliques of $H$ containing $e$, using the fixed signed representation on $K_m^{(r)}$. By greedy extension there are $\Omega_F(n^{m-r})$ such $m$-cliques per edge, and each copy of $F$ lies in at most $O_F(n^{m-v})$ $m$-cliques with boundedly many corrections per $m$-clique. Thus every copy's weight changes by at most $O_F(\xi n^{m-v} / n^{m-r}) = O_F(\xi n^{-d_0})$, which keeps all weights strictly positive and $O_F(n^{-d_0})$ for sufficiently small $\xi$.
+\end{proof}
+
+\subsection{Concentration of Mixed Loads and Subsampling}\label{sec:subsampling}
+
+Condition on a good history of $S$ (so $\Delta_{r-1}(I) \le \Delta_{r-1}(S) = O(\eta p n)$ and $\delta_{r-1}(H) \ge (1 - \xi)n$). For every edge $f \in I$, place total weight $1$ uniformly over all copies of $F$ consisting of $f$ and $b - 1$ edges of $H$ (there are $\Omega_F(n^{d_0})$ such completions per $f$, so each mixed copy gets weight $w(Q) = O_F(n^{-d_0})$). Let $z_e$ be the resulting total mixed-copy weight on each $e \in E(H)$. Counting choices of $f \in I$ meeting $e$ in $h < r$ vertices gives $O(\eta p n^{r-h})$ edges $f$ and $O(n^{v - 2r + h})$ completions (when feasible), so $z_e = O_F(\eta p)$ uniformly. Since $\rho = \Theta(p)$, taking $c, \eta \ll \xi$ ensures $1 - z_e/\rho \in [1 - \xi, 1 + \xi]$ for all $e \in E(H)$. Apply Lemma~\ref{lem:near-unit} to $H$ with demands $1 - z_e/\rho$ to assign nonnegative weights $w(Q) = O_F(n^{-d_0})$ to all-$H$ copies of $F$ (and weight $0$ to all other copies).
+
+\begin{lemma}[Near-Regular Design Hypergraph and Marginal Counts]\label{lem:loads}
+\leavevmode
+\begin{enumerate}[label=(\arabic*),nosep]
+\item Conditional on a good history of $S$, \whp\ in $P = H_\rho$ every edge $e \in M = I \cup P$ has surviving $w$-load $(1 \pm n^{-\Omega(1)})\rho^{b-1}$. Subsampling each surviving supported copy independently with probability $c_1 n^{d_0} w(Q)$ (for small constant $c_1 > 0$) produces a simple $b$-uniform hypergraph $\calH$ on vertex set $M$ in which every vertex has degree $(1 \pm n^{-\Omega(1)}) D_0$, where $D_0 := c_1 n^{d_0}\rho^{b-1} = \Theta(\Lambda)$.
+\item Marginally on $J_z$ (for any rate $z = \Theta(p)$), \whp\ simultaneously: (a) for every edge $e \in E(J)$, the number of copies of $F$ in $J_z \cup \{e\}$ containing $e$ is $(1 \pm n^{-\Omega(1)})\mu_e$ with $\mu_e = \Theta(\Lambda)$; and (b) for every pair of distinct edges $e, e' \in E(J)$, the number of copies of $F$ in $J_z \cup \{e, e'\}$ containing both $e$ and $e'$ is at most $n^{-\Omega(1)} \Lambda$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For (1), fix $e \in E(H)$ (temporarily forcing $e$ present). Each all-$H$ copy through $e$ survives in $P$ with probability $\rho^{b-1}$, and each mixed copy (using one edge of $I$ and $b - 2$ other edges of $H$) survives with probability $\rho^{b-2}$, so the expected surviving $w$-load is
+\[
+\rho^{b-1}(1 - z_e/\rho) + \rho^{b-2} z_e \;=\; \rho^{b-1}.
+\]
+The same expectation $\rho^{b-1}$ holds for every $f \in I$ (all copies through $f$ use $b - 1$ edges of $H$). Consider a partial derivative fixing $i \ge 1$ random edges of $H$ besides the rooted edge, and let $j$ be the number of vertices outside the rooted edge in the prescribed union. After dividing by $\rho^{b-1}$, pure terms and terms rooted at $f \in I$ contribute $O(n^{-j} \rho^{-i})$, which is $O(n^{-\lambda i})$ by the ordinary $r$-density of $F$ ($i \le a j$ since $i + 1$ edges span $r + j$ vertices). For mixed terms rooted at $e \in E(H)$, there is an extra factor $1/\rho$:
+\begin{itemize}[nosep]
+\item If the deterministic edge $f \in I$ lies completely inside the prescribed union (of $r + j$ vertices), then $i + 2$ edges of $F$ lie inside $r + j$ vertices, so ordinary $r$-density yields $i + 1 \le a j$, giving $O(n^{-j} \rho^{-i - 1}) = O(n^{-\lambda(i + 1)})$.
+\item Otherwise $f \in I$ contains at least one vertex outside the prescribed union; choosing that last free vertex of $f$ after the rest contributes a factor $O(\eta p)$ from $\Delta_{r-1}(I) = O(\eta p n)$, cancelling the extra $1/\rho$ and reducing to $O(n^{-j} \rho^{-i}) = O(n^{-\lambda i})$.
+\end{itemize}
+Thus Kim--Vu yields surviving loads $(1 \pm n^{-\Omega(1)})\rho^{b-1}$ for all $e \in M$. Independent subsampling at rate $c_1 n^{d_0} w(Q) \in [0, 1]$ preserves expectations $D_0 = c_1 n^{d_0} \rho^{b-1} = \Theta(\Lambda)$ and concentrates every degree to $(1 \pm n^{-\Omega(1)}) D_0$ by Chernoff.
+
+Part~(2) follows by the same Kim--Vu calculation on $J_z$: for a single forced edge $e$, $i \ge 1$ fixed edges give $O(n^{-j} z^{-i}) = O(n^{-\lambda i})$, with $\mu_e = \Theta(\Lambda)$ by near-completeness; for two forced edges $e, e'$, every derivative of order $i \ge 0$ fixes $i + 1$ edges besides $e$ spanning $j$ vertices outside $e$ with $i + 1 \le a j$, yielding normalized bound $O(n^{-j} z^{-i-1}) = O(n^{-\lambda(i+1)})$.
+\end{proof}
+
+\subsection{Nibble and One-Step Cover-Down}\label{sec:coverdown}
+
+Let $\calR$ be the reserve family of copies of $F$ having one edge in $M$ and $b - 1$ edges in $X_1$. Applying Lemma~\ref{lem:loads}(2) marginally to $X_1$ and to $G$ (no independence between these marginal events and earlier choices is needed), \whp\ every $e \in M$ has reserve degree $\Omega(\Lambda)$ in $\calR$, every $x \in X_1$ has reserve degree $O(\Lambda)$ in $\calR$, and all pair codegrees in $\calH$ and in $\calR$ are $O(\Lambda^{1 - \gamma})$ for a fixed $\gamma > 0$. Choose an integer $\Delta_0 = (1 + o(1)) D_0$ exceeding all degrees of $\calH$ so that every degree in $\calH$ is $(1 \pm O(\Delta_0^{-\gamma})) \Delta_0$ (shrinking $\gamma > 0$ if necessary).
+
+For each $x \in X_1$, let $c_x(e)$ count copies in $\calR$ containing both $e \in M$ and $x$, and set $B_x := \sum_{e \in M} c_x(e) = O(\Delta_0)$. Define the weight function $\omega_x(Q) := \sum_{e \in Q} c_x(e)$ on hyperedges $Q \in E(\calH)$. Then $\max_Q \omega_x(Q) = O(\Delta_0^{1 - \gamma})$ and
+\[
+\omega_x(E(\calH)) \;=\; \sum_{e \in M} d_{\calH}(e) c_x(e) \;=\; (1 \pm O(\Delta_0^{-\gamma})) \Delta_0 B_x.
+\]
+For every $x \in X_1$ with $B_x \ge \Delta_0^{1 - \gamma/3}$, we have $\omega_x(E(\calH)) \ge \max_Q \omega_x(Q) \cdot \Delta_0^{1 + \gamma/3}$ for large $n$. Both $|E(\calH)|$ and $|X_1|$ are polynomial in $n$, hence far below $\exp(\Delta_0^{\varepsilon^2})$ for $\varepsilon = (\gamma/3)/(50 b^2)$ as in Theorem~1.2 of~\cite{EhardGlockJoos2019}. Applying Ehard--Glock--Joos~\cite[Theorem~1.2]{EhardGlockJoos2019} with parameter $\delta = \gamma/3$ simultaneously over all such $x$ yields a matching $\calM \subseteq E(\calH)$ satisfying $\omega_x(\calM) = (1 \pm o(1)) B_x$. Because the vertices of $M$ covered by $\calM$ are distinct, the uncovered set $U := M \setminus V(\calM)$ satisfies
+\[
+\sum_{e \in U} c_x(e) \;=\; B_x - \omega_x(\calM) \;=\; o(\Lambda)
+\]
+uniformly for all $x \in X_1$ (trivially so when $B_x < \Delta_0^{1 - \gamma/3}$).
+
+Now cover every $e \in U$ by picking one reserve copy $Q_e \in \calR$ through $e$ independently and uniformly at random from its $\Omega(\Lambda)$ available choices. Forbid every collision where two distinct $e, e' \in U$ choose copies sharing an edge $x \in X_1$. Conditional on a choice $Q_e$ for $e$, each of its $b - 1$ edges $x \in Q_e \cap X_1$ participates in at most $o(\Lambda)$ reserve choices of other $e' \in U$, each picked with probability $O(\Lambda^{-1})$, so the sum of collision probabilities involving $e$ is $(b - 1) \cdot o(\Lambda)/\Omega(\Lambda) = o(1)$. The symmetric (or variable) Lov\'asz Local Lemma yields edge-disjoint reserve copies covering $U$ exactly using only $X_1$.
+
+Finally, for \emph{any} $T \subseteq X_0$ making $G - T$ $F$-divisible, the edges of $G - T$ not covered by $\calM$, the cover-down copies, or $A$ form a subgraph $L \subseteq X = X_0 \cup X_1$ which is automatically $F$-divisible (since $G - T$, every packed copy, and $A$ are $F$-divisible). By Proposition~\ref{prop:omni}, $A \cup L$ decomposes into copies of $F$. This establishes Theorem~\ref{thm:main-global}(1) simultaneously in $T$.
+
+\subsection{Exact Decompositions of Uniform Random \texorpdfstring{$d$}{d}-Regular Graphs}\label{sec:regular}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main-graphs}(2)]
+Fix $F \in \{C_\ell : \ell \ge 3\} \cup \{K_{2,t} : t \ge 2\}$ and $\varepsilon > 0$, and let $n^{1 - 1/D + \varepsilon} \le d < n$ satisfy the divisibility conditions. Because $d / \log n \to \infty$, applying Behague--Il'kovi\v{c}--Montgomery~\cite[Theorem~1.1]{BehagueIlkovicMontgomery2025} with a sequence $\varepsilon_n \to 0$ slowly by diagonalization yields \whp\ a coupling $G_- \subseteq G_{n,d} \subseteq G_+$ whose marginals are binomial graphs $G_\pm \sim G(n, p_\pm)$ with $p_\pm = (1 + o(1)) d/n$. (In fact, even a sufficiently small fixed $\varepsilon_{\mathrm{sand}} > 0$ suffices for the local lemma below.)
+
+Apply the six-slice construction of Sections~\ref{sec:omni}--\ref{sec:coverdown} to $G = G_-$ (using half the original exponent slack $\varepsilon/2$; slice colours are sampled conditionally on $G_-$), leaving the reserve $X_0 \subseteq G_-$ completely untouched. Every extra edge $e \in G_{n,d} \setminus G_-$ has $\Omega(\Lambda)$ completions to a copy of $F$ using $b - 1$ edges of $X_0$, by Lemma~\ref{lem:loads}(2) applied marginally to $X_0$. For each $x \in X_0$, the total number of such extra-edge completions containing $x$ is at most the difference between the number of copies of $F$ through $x$ in $G_+$ and in $G_-$. Applying Lemma~\ref{lem:loads}(2) marginally to $G_+$ and $G_-$ (requiring no independence between $G_+$ and $G_-$) and using $p_+/p_- = 1 + o(1)$, this difference is uniformly $o(\Lambda)$. The same local lemma argument as Section~\ref{sec:coverdown} covers all edges of $G_{n,d} \setminus G_-$ edge-disjointly into $X_0$. Since $G_{n,d}$ is $F$-divisible, the remaining uncovered edges in $X = X_0 \cup X_1$ form an $F$-divisible subgraph $L \subseteq X$, and Proposition~\ref{prop:omni} decomposes $A \cup L$. (Notice that the $O(n\Delta)$ floor-free construction of Section~\ref{sec:omni-graph} is essential here whenever $d \ll \sqrt{n}\log n$.)
+\end{proof}
+
+\section{Divisibility Repairs and Exact Minimum Graph Leaves}\label{sec:repairs}
+
+\subsection{Universal Residue Generation and Optimal Hypergraph Leave Order}\label{sec:repairs-hyper}
+
+We prove parts~(2)--(4) of Theorem~\ref{thm:main-global}. Let $\Gamma = \Gamma(F, n)$ be the divisibility residue group of Definition~\ref{def:gamma}, with exponent dividing $m = m(F)$ and $\log |\Gamma| = O_F(n^{r-1})$.
+
+\begin{lemma}[Character Support, Host Fraction, and Subset-Sum Filling]\label{lem:char-support}
+For every $F$ in Table~\ref{tab:main-thresholds}, every deterministic host $J$ with $\delta_{r-1}(J) \ge (1 - c)n$ ($c = c(F) > 0$ small), and every rate $z$ with $zn \gg \log n$, \whp\ the subset sums of $\{a_e : e \in E(J_z)\}$ fill all of $\Gamma$.
+\end{lemma}
+
+\begin{proof}
+Identify every character $\chi \in \widehat{\Gamma}$ with its additive values $f(e) \in \Z/m\Z$ on generators $e \in \binom{[n]}{r}$ via $\chi(a_e) = \exp(2\pi i f(e)/m)$. For any two disjoint ordered $r$-tuples $(x_1, \dots, x_r)$ and $(y_1, \dots, y_r)$ of distinct vertices, consider the $2^r$ transversal $r$-edges $e_\tau := \{z_1^{\tau_1}, \dots, z_r^{\tau_r}\}$ ($\tau \in \{0, 1\}^r$, where $z_j^0 = x_j, z_j^1 = y_j$). Because every coordinate set of Definition~\ref{def:gamma} has size $< r$, it misses at least one index $j$, so the terms with $\tau_j = 0$ and $\tau_j = 1$ cancel in pairs:
+\begin{equation}\label{eq:alt-cube}
+\sum_{\tau \in \{0, 1\}^r} (-1)^{|\tau|} a_{e_\tau} \;=\; 0 \quad\text{in }\Gamma,
+\qquad\text{hence}\qquad
+\sum_{\tau \in \{0, 1\}^r} (-1)^{|\tau|} f(e_\tau) \;\equiv\; 0 \pmod{m}.
+\end{equation}
+
+Let $\chi$ be any nontrivial character and let $w = w(\chi) := |\{e \in \binom{[n]}{r} : f(e) \neq 0\}|$ be its support size on $K_n^{(r)}$. Pick a uniform ordered $r$-tuple of distinct anchor vertices $A = (y_1, \dots, y_r)$. The expected number of supported edges meeting $A$ is at most $r^2 w / n$, so some anchor tuple $A$ meets at most $r^2 w / n$ supported edges. By~\eqref{eq:alt-cube}, the values of $f$ on edges meeting $A$ uniquely determine $f$ on every edge disjoint from $A$ (hence on all of $\binom{[n]}{r}$). Because $\chi$ is nontrivial, at least one supported edge must meet $A$, forcing $w \ge n / r^2$. Counting choices of $A$ and of the at most $r^2 w/n$ supported edges touching $A$ gives at most
+\begin{equation}\label{eq:char-count}
+n^{O_r(1)} \sum_{j \le r^2 w/n} \binom{n^r}{j} m^j \;=\; n^{O_F(w/n)}
+\end{equation}
+nontrivial characters of support size $w$ (since values on generators distinguish characters).
+
+We next show that at least a positive constant fraction $\Omega_r(1)$ of the support of $\chi$ lies inside $E(J)$. For each supported edge $e = \{x_1, \dots, x_r\}$, choose an ordered $r$-tuple of distinct anchors $(y_1, \dots, y_r)$ uniformly outside $e$. For each $\tau \neq 0$, exposing one changed coordinate $y_j$ last shows that $e_\tau \notin E(J)$ with probability at most $c n / (n - 2r)$ (by $\delta_{r-1}(J) \ge (1 - c)n$). For $c < 2^{-r-2}$, with probability at least $1/2$ every $e_\tau$ ($\tau \neq 0$) lies in $E(J)$, and by~\eqref{eq:alt-cube} at least one such $e_\tau$ is supported. Summing over all $w$ starting edges $e$ and each fixed nonempty change pattern $\tau$, symmetry implies that any single output edge $e' \in E(J)$ receives total probability mass at most $O_r(1)$, proving $|E(J) \cap \mathrm{supp}(\chi)| = \Omega_r(w)$.
+
+By Chernoff's bound and~\eqref{eq:char-count}, since $zn \gg \log n$, \whp\ simultaneously every nontrivial character $\chi$ has $\Omega_r(z w(\chi))$ supported edges in $J_z$. Fixing such a realization of $J_z$, let $T \subseteq E(J_z)$ be a uniformly random subset. Each supported edge $e \in E(J_z)$ multiplies $\E[\chi(a_T)]$ by $\frac{1 + \exp(2\pi i f(e)/m)}{2}$, which has modulus at most $\cos(\pi/m) = 1 - \Omega_m(1)$. Therefore
+\[
+\bigl|\E[\chi(a_T)]\bigr| \;\le\; \exp\bigl(-\Omega_F(z w(\chi))\bigr).
+\]
+Summing over all nontrivial $\chi$ using~\eqref{eq:char-count} and $zn \gg \log n$ gives $\sum_{\chi \neq 1} |\E[\chi(a_T)]| = o(1)$. By Fourier inversion on $\Gamma$, every $g \in \Gamma$ is attained with probability $(1 \pm o(1))/|\Gamma| > 0$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main-global}(2)--(4)]
+Applying Lemma~\ref{lem:char-support} to $X_0 \sim J_{\theta p}$ (since $\theta p n \gg \log n$), \whp\ every $g \in \Gamma$ is the residue of some subset $T \subseteq X_0$. Choose $T \subseteq X_0$ of minimum cardinality representing $g$; then $\{a_e : e \in T\}$ has no nonempty zero-sum subsequence. If $\Gamma$ is trivial, $T = \varnothing$; otherwise the van Emde Boas--Kruyswijk Davenport bound~\cite{vanEmdeBoasKruyswijk1969} gives
+\[
+|T| \;\le\; \exp(\Gamma)\Bigl(1 + \log\frac{|\Gamma|}{\exp(\Gamma)}\Bigr) \;=\; O_F(n^{r - 1}),
+\]
+proving (2) and (taking $g$ equal to the total residue of $G$) proving (3).
+
+For the matching lower bound (4) on $F = K_q^{(r)}$ ($q > r \ge 3$) when $np(1 - p) \to \infty$: let $m_1 := q - r + 1 \ge 2$, and for each $(r-1)$-set $S \in \binom{[n]}{r-1}$ let $I_S$ be the indicator that $m_1 \nmid d_G(S)$. Because $d_G(S) \sim \mathrm{Bin}(d_J(S), p)$ with $d_J(S) \ge (1 - c)n$, the roots-of-unity filter over $m_1$-th roots of unity has nontrivial factors of modulus $|1 - p + p e^{2\pi i k/m_1}| \le \exp(-\Omega_{m_1}(p(1 - p)))$, so $\Prb(I_S = 1) = 1 - \frac{1}{m_1} + o(1) \ge \frac{1}{2} + o(1)$. Two distinct $(r-1)$-sets $S, S'$ have independent degrees unless $|S \cup S'| = r$, which accounts for $O(n^r) = o(n^{2r - 2})$ ordered pairs since $r \ge 3$. By the second moment method, \whp\ at least $\Omega(n^{r-1})$ sets $S$ have $m_1 \nmid d_G(S)$. Every uncovered edge touches at most $r$ such $(r-1)$-sets, forcing $\Omega_F(n^{r-1})$ uncovered edges in every $K_q^{(r)}$-packing of $G$.
+\end{proof}
+
+\subsection{Exact Minimum Graph Leaves}\label{sec:exact-leaves}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main-graphs}(1)]
+If $g_F = 1$ (odd $K_{2,t}$), then $\Gamma \cong \Z / b\Z$ and any $e(G) \bmod b$ edges of $X_0$ clear the divisibility residue (since $|E(X_0)| \ge b$ \whp), yielding an exact-minimum leave via Theorem~\ref{thm:main-global}(1).
+
+Now suppose $g_F = 2$ ($C_\ell$ or even $K_{2,t}$) and $np(1 - p) \gg \log n$. Let $O \subseteq [n]$ be the set of odd-degree vertices of $G = J_p$. We first show that the pair $(X_0, O)$ is within $o(1)$ total variation distance of $(X_0, O')$, where $O'$ is a uniformly random even-cardinality subset of $[n]$ independent of $X_0$. Condition on a typical realization of $X_0$, so $J' := J - X_0$ has $\delta(J') \ge 0.9 n$. The remaining edges $G - X_0$ form $J'_z$ with $z := (p - \theta p)/(1 - \theta p)$, satisfying $n z(1 - z) \gg \log n$. For every nonempty subset $S \subseteq [n]$ with $j := |S| \le n/2$, the cut $e_{J'}(S, \overline{S})$ has size at least $0.4 j n$, so the parity character $\chi_S$ of $G - X_0$ satisfies
+\[
+\bigl|\E[\chi_S(G - X_0)]\bigr| \;=\; |1 - 2z|^{e_{J'}(S, \overline{S})} \;\le\; \exp\bigl(-\Omega(z(1 - z) j n)\bigr).
+\]
+Summing over $1 \le j \le n/2$ using $\binom{n}{j}$ (identifying complementary sets $S$ and $\overline{S}$) yields $\sum_{S \neq \varnothing, [n]} |\E[\chi_S]| = o(1)$. Fourier inversion on the space of even-cardinality subsets of $[n]$ implies that conditional on $X_0$, the odd-degree set of $G - X_0$ (and hence its symmetric difference $O$ with the odd-degree set of $X_0$) is within $o(1)$ total variation distance of the uniform even-cardinality subset $O'$.
+
+Work in the independent model $(X_0, O')$. With high probability $n/3 \le |O'| \le 2n/3$. Fix an integer $0 \le j < b$. Pick $j$ distinct vertices outside $O'$ and greedily choose two distinct unused neighbours in $O'$ for each in $X_0$ (possible \whp\ by Chernoff, since $n \theta p \gg \log n$). Let $O'_j \subseteq O'$ be the remaining $2h$ vertices ($2h = |O'| - 2j = \Theta(n)$). The edges of $X_0[O'_j]$ are unexposed by the greedy step; fix a balanced bipartition $O'_j = A_1 \cup A_2$ ($|A_1| = |A_2| = h$). In $J[A_1, A_2]$ every vertex misses at most $cn$ neighbours across the bipartition. If $X_0[A_1, A_2]$ has no perfect matching, Hall's condition fails via a witness set of size $i \le (h + 1)/2$ on one side having all neighbours inside $i - 1$ vertices on the other (passing to the complement if $i > (h + 1)/2$). A union bound bounds the failure probability by
+\[
+2 \sum_{1 \le i \le (h + 1)/2} \binom{h}{i} \binom{h}{i - 1} (1 - \theta p)^{i(h - i + 1 - cn)} \;=\; o(1),
+\]
+since $\theta p h \gg \log n$ and $c$ is small. Union-bounding over all $0 \le j < b$, \whp\ \emph{simultaneously} for every $0 \le j < b$ there exists a subgraph $T_j \subseteq X_0$ consisting of $j$ vertex-disjoint $2$-edge paths plus a matching on $O'_j$, so $T_j$ has odd-degree set $O'$ and exactly $|O'|/2 + j$ edges. Transferring this simultaneous property back to $(X_0, O)$ via $o(1)$ total variation distance, we choose the unique $0 \le j < b$ with $|O|/2 + j \equiv e(G) \pmod b$. Then $G - T_j$ is $F$-divisible, so Theorem~\ref{thm:main-global}(1) decomposes $G - T_j$ with leave $T_j$ of size $|O|/2 + j$. Every leave of an $F$-packing of $G$ must have odd-degree set $O$ (forcing at least $|O|/2$ edges) and size $\equiv e(G) \pmod b$, proving exact optimality.
+\end{proof}
+
+\section{Exact Decompositions in the Conditioned Divisible Model}\label{sec:conditioned}
+
+We now prove Theorem~\ref{thm:main-conditioned}, showing that conditioning on the exponentially rare event $\{a(G) = g\}$ (in particular, divisibility $g = 0$) preserves our entire decomposition proof whenever $np(1 - p) \gg \log n$.
+
+\begin{lemma}[Superpolynomial Uniformity Under Bounded Trial Conditioning]\label{lem:superpoly-unif}
+Let $J'$ be any simple $r$-graph on $[n]$ with $\delta_{r-1}(J') \ge (1 - c')n$ ($c' = c'(F) > 0$ small), and let $z \in (0, 1)$ satisfy $nz(1 - z) \gg \log n$. Then uniformly for every $g \in \Gamma$,
+\begin{equation}\label{eq:unif-gamma}
+\Prb\bigl(a(J'_z) = g\bigr) \;=\; \frac{1 \pm n^{-\omega(1)}}{|\Gamma|}.
+\end{equation}
+Moreover, the same estimate holds after conditioning on the inclusion or exclusion of any bounded number of edges of $J'$. Consequently, for any fixed $g \in \Gamma$ and any monomial $I_A = \prod_{e \in A} 1_{e \in J'_z}$ of bounded degree $|A| = O(1)$,
+\begin{equation}\label{eq:monomial-cond}
+\E[I_A \mid a(J'_z) = g] \;=\; \bigl(1 \pm n^{-\omega(1)}\bigr)\,\E[I_A].
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For every nontrivial character $\chi \in \widehat{\Gamma}$ with support $w = w(\chi)$ on $K_n^{(r)}$, the proof of Lemma~\ref{lem:char-support} shows that $w \ge n / r^2$, $|E(J') \cap \mathrm{supp}(\chi)| = \Omega_r(w)$, and there are at most $n^{O_F(w/n)}$ characters of support $w$. Each edge $e \in E(J')$ with $f(e) \neq 0 \pmod m$ multiplies $\E[\chi(a(J'_z))]$ by $1 - z + z e^{2\pi i f(e)/m}$, whose modulus is at most $\exp(-\Omega_m(z(1 - z)))$. Thus
+\[
+\bigl|\E[\chi(a(J'_z))]\bigr| \;\le\; \exp\bigl(-\Omega_F(z(1 - z) w)\bigr).
+\]
+Since $z(1 - z) w \gg (w/n) \log n$ and $w \ge n/r^2$, summing over all nontrivial $\chi$ using~\eqref{eq:char-count} gives $\sum_{\chi \neq 1} |\E[\chi(a(J'_z))]| = n^{-\omega(1)}$, proving~\eqref{eq:unif-gamma} by Fourier inversion. Fixing boundedly many edge trials simply deletes $O(1)$ edges from $J'$ (changing $\delta_{r-1}$ by $O(1)$) and translates $g$ by the residue of the forced edges, preserving~\eqref{eq:unif-gamma} and yielding~\eqref{eq:monomial-cond} by Bayes' rule.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main-conditioned}]
+Keep the six-slice coupling $(X_0, X_1, S_1, S_2, P)$ of Section~\ref{sec:nibble}, and fix any $g \in \Gamma$. Notice that
+\[
+1 - \rho \;=\; \frac{1 - p}{1 - (2\eta + 2\theta)p},
+\qquad\text{so}\qquad
+\rho(1 - \rho) \;=\; \Theta\bigl(p(1 - p)\bigr),
+\]
+and hence $n\rho(1 - \rho) \gg \log n$.
+
+Call a realization of the early slices $S = (X_0, X_1, S_1, S_2)$ \emph{good} if it satisfies all early-slice high-probability events from Sections~\ref{sec:omni}--\ref{sec:repairs}: $\Delta_{r-1}(S) = O(\eta p n)$, $\Delta_{r-1}(X) \le C_0 \theta p n$, Proposition~\ref{prop:omni} supplies the omni-absorber $A \subseteq S_1 \cup S_2$, Lemma~\ref{lem:loads}(2) holds on $X_1$, and Lemma~\ref{lem:char-support} gives universal $O_F(n^{r-1})$ residue representatives in $X_0$. In the unconditioned model, $\Prb(\text{$S$ is good}) = 1 - o(1)$. For every good realization $S_0$, applying Lemma~\ref{lem:superpoly-unif} to $G = J_p$ and to $P = H_\rho$ (translating $g$ by $-a(S_0)$) gives
+\[
+\frac{\Prb(S = S_0 \mid a(G) = g)}{\Prb(S = S_0)}
+\;=\; \frac{\Prb(a(P) = g - a(S_0) \mid S = S_0)}{\Prb(a(G) = g)}
+\;=\; 1 \pm n^{-\omega(1)}
+\]
+uniformly over all good $S_0$. Summing over all good realizations proves that $\Prb(\text{$S$ is good} \mid a(G) = g) = 1 - o(1)$, transferring all early-slice properties directly into the conditioned experiment with no union bound against $1/|\Gamma|$.
+
+It remains to transfer the concentration statements of Lemma~\ref{lem:loads} for (a) the surviving $w$-loads in $P = H_\rho$ conditional on a good history $S = S_0$ and $a(P) = g - a(S_0)$, and (b) the two-edge copy counts in the conditioned marginal $G$ (needed for pair codegrees in $\calH$ and $\calR$). Rather than invoking Kim--Vu under conditioning, we transfer concentration via \emph{fixed even moments}.
+
+Let $Z = \sum_\alpha c_\alpha I_\alpha$ be any of the bounded-degree nonnegative multilinear polynomials of Lemma~\ref{lem:loads} (with edge-inclusion indicators $I_\alpha$ on $H_\rho$ or $J_p$, omitting any forced distinguished edges). Write $M := \E[Z]$ and let $M_1$ be the maximum expected nonempty partial derivative in the unconditioned model. By the proof of Lemma~\ref{lem:loads}, for the relevant scale $K$ ($K = \rho^{b-1}$ for loads and $K = \Lambda$ for copy counts), we have $M = O(K)$ and $M_1 = O(K n^{-\delta})$ for a fixed $\delta > 0$. We claim that for every fixed even integer $l \ge 2$, in the unconditioned model,
+\begin{equation}\label{eq:fixed-moment}
+\E\bigl[(Z - M)^l\bigr] \;=\; O_l\bigl(K^l n^{-\delta l/2}\bigr).
+\end{equation}
+Indeed, expand $(Z - M)^l = \sum_{\alpha_1, \dots, \alpha_l} (\prod_{j=1}^l c_{\alpha_j}) \prod_{j=1}^l (I_{\alpha_j} - \E[I_{\alpha_j}])$. Any tuple $(\alpha_1, \dots, \alpha_l)$ whose intersection graph has an isolated vertex has expectation $0$ by independence. Otherwise, every connected component has size at least $2$, so there are at most $l/2$ components. Order the $l$ factors by components, choosing a root factor in each component and ordering every subsequent factor to intersect the union of earlier factors in its component (there are $O_l(1)$ component structures and orders). Expanding the centered product gives $|\E[\prod_{j=1}^l (I_{\alpha_j} - \E[I_{\alpha_j}])]| \le 2^l z^{|\bigcup_j \alpha_j|}$. Summing over choices of $\alpha_1, \dots, \alpha_l$ in order: each component root costs at most $M = O(K)$ (disjoint from prior components), and each subsequent factor costs $O_l(M_1) = O_l(K n^{-\delta})$ (specify its nonempty intersection with the bounded prior union and sum $c_\alpha z^{|\alpha \setminus \text{union}|}$ via that partial derivative). Since at least $l/2$ factors are non-roots, this yields~\eqref{eq:fixed-moment}.
+
+Because the number of terms, coefficients, and inverse scales in the polynomial expansion of $(Z - M)^l$ all grow at most polynomially in $n$, applying~\eqref{eq:monomial-cond} to every monomial of degree at most $l \cdot b = O_l(1)$ shows that the conditioned $l$-th central moment $\E[(Z - M)^l \mid a(\cdot) = g']$ differs from~\eqref{eq:fixed-moment} by at most $n^{-\omega(1)}$, and hence is $O_l(K^l n^{-\delta l/2})$. Applying Markov's inequality at deviation $K n^{-\delta/4}$ gives failure probability $O_l(n^{-\delta l / 4})$; choosing $l$ sufficiently large beats all polynomial union bounds across edges and edge pairs.
+
+Finally, the independent auxiliary subsampling of surviving copies in Lemma~\ref{lem:loads}(1) is unaffected by conditioning on $G$, and Section~\ref{sec:coverdown} completes the simultaneous decomposition for all $T \subseteq X_0$ making $G - T$ divisible (in particular $T = \varnothing$ when $g = 0$).
+\end{proof}
+
+\section{Loose Cycles Below the Codegree Scale and Random Regular \texorpdfstring{$r$}{r}-Graphs}\label{sec:loose}
+
+This section proves Theorem~\ref{thm:main-loose}. We first determine the exact absorber-density threshold of every $r$-uniform loose cycle $C_b^{(r),\mathrm{loose}}$, then upgrade the global absorption engine of Sections~\ref{sec:embedding}--\ref{sec:nibble} to operate strictly below the codegree scale ($p \ll n^{-1}$), and finally prove exact decompositions of uniform simple random $d$-regular $r$-graphs $\mathbb{G}^{(r)}(n, d)$ using the Dudek--Frieze--Ruci\'nski--\v{S}ileikis lower coupling together with a self-contained array-switching upper moment bound.
+
+\subsection{Exact Absorber Density of \texorpdfstring{$r$}{r}-Uniform Loose Cycles}\label{sec:loose-density}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main-loose}(1)]
+Fix $r \ge 3$ and $b \ge 3$, let $F := C_b^{(r),\mathrm{loose}}$ be the expansion of a simple graph $b$-cycle with $r - 2$ private vertices per edge, and set $D := \frac{b}{b(r - 1) - 2} = \frac{1}{r - 1 - 2/b}$. Because every $i$-set ($1 \le i < r$) has degree greatest common divisor $1$ in $F$, the sole $F$-divisibility condition is $b \mid e$.
+
+\smallskip
+\noindent\textbf{Lower bound and strict non-attainment.}
+Take as leave $L$ a matching of $b$ pairwise disjoint $r$-edges ($rb$ roots, $b$ edges). Given any $F$-absorber $A$ for $L$ with independent roots $V(L)$, form the bipartite copy-adjacency graph joining copies in the two decompositions across shared absorber edges, and select a connected component meeting $L$. Counting edges by copies on both sides shows that its share of $L$ is a positive multiple of $b$, hence all $b$ edges of $L$. Let $h$ be the number of absorber edges and $u$ the number of active nonroots in this component; necessarily $u > 0$ because $V(L)$ is independent and $L$ is a matching.
+
+Consider the ordinary vertex--edge incidence graph of the underlying hypergraph of this component: it is connected, has $h + b + rb + u$ nodes, and has $r(h + b)$ incidences, so its binary cycle space has dimension $r(h + b) - (h + b + rb + u) + 1 = (r - 1)h - b - u + 1$. Each active loose $b$-cycle yields a binary cycle in this incidence graph using \emph{exact degree $2$} at every one of its $b$ edge nodes. These $(2h + b)/b$ binary cycles are linearly independent over $\F_2$: each leave edge lies in a unique active copy, pinning that copy's coefficient to $0$, and at any absorber edge node, once one incident copy has coefficient $0$, the opposite copy using that edge node must also have coefficient $0$ (even if the two copies enter that edge node through different vertex incidences!). Propagating through the connected copy component shows the kernel is zero. Therefore
+\[
+\frac{2h + b}{b} \;\le\; (r - 1)h - b - u + 1
+\qquad\Longleftrightarrow\qquad
+h \;\ge\; D(u + b) \;>\; D u,
+\]
+proving $\dabsr{r}(C_b^{(r),\mathrm{loose}}) \ge D$ with strict non-attainment.
+
+\smallskip
+\noindent\textbf{Upper bound for $b \ge 4$: opening loose cycles into graph paths.}
+Given any nonempty $r$-graph leave $L$ with $b \mid e(L)$, select two distinct vertices $x_e, y_e \in e$ for each edge $e \in E(L)$ to serve as auxiliary graph endpoints (parallel pairs $\{x_e, y_e\}$ across distinct leave edges are permitted). For each $e \in E(L)$, attach a fresh chain of $b$ loose $b$-cycles connecting $x_e$ to $y_e$: in each loose $b$-cycle of the chain, designate two private vertices belonging to two consecutive edges of that cycle as its entry and exit ports (possible even when $r = 3$, since each edge has $r - 2 \ge 1$ private vertex), identifying consecutive ports along the chain at fresh junction vertices and placing the first and last ports at $x_e, y_e$. Let $Z$ be the union of all these added loose cycles; $Z$ is $F$-decomposable by construction.
+
+In each cycle of $Z$, replace the two consecutive edges carrying its ports in the \emph{auxiliary graph only} by separating their shared intersection vertex (keeping that vertex as an ordinary hypergraph padding point inside both hyperedges) and using the two ports as graph endpoints instead. Each loose $b$-cycle then projects to a graph path of length $b$, so each chain projects to a graph path of length $b^2$ joining $x_e$ to $y_e$. Together with the graph edges $\{x_e, y_e\}$ for $e \in E(L)$, the resulting auxiliary multigraph $L'$ is loopless, even at every vertex, and has edge count divisible by $b$.
+
+Apply the linear-order Euler-tour graph $C_b$-absorber construction of~\cite{Kurz2026a} to $L'$ (treating all unused vertices of $V(L)$ as isolated roots) at density $a \downarrow \frac{b}{b - 2}$. Two details deserve explicit note when $L'$ has parallel edges: first, after adding the component-connecting auxiliary $b$-cycles of~\cite{Kurz2026a}, take an Euler tour of \emph{edge occurrences} (so adjacent list entries still differ); second, the input occurrences of $L'$ are omitted from the graph absorber itself, and each tour transformer uses fresh hubs and private paths of arm lengths $a_0 = \lfloor (b + 2)/4 \rfloor$, $f_0 = \lceil b/4 \rceil$, and connectors $b - a_0 - f_0$ (within a position) and $b - a_0 - f_0 - 1$ (across positions). Every $b$-cycle spending an input occurrence uses that single occurrence, its two arms, and the cross-position connector, so parallel input edges add no charge and all charging and ordinary-density checks of~\cite{Kurz2026a} hold verbatim.
+
+Now expand every edge of the graph absorber by adding $r - 2$ fresh private vertices, and restore the actual hyperedges of $L \cup Z$ for occurrences of $L'$. Because the graph absorber has no edge between old vertices and every cycle in the with-leave partition uses at most one occurrence of $L'$ (whose two graph endpoints are the only old vertices on that cycle), all padding points and broken intersections remain pairwise disjoint from the rest of each cycle, giving exact loose $b$-cycle partitions both with and without $L$.
+
+For density, in any single chain of $Z$, a nonempty connected subset of $k$ hyperedges containing $c$ complete loose $b$-cycles spans exactly $(r - 1)k + 1 - c$ vertices (by induction or incidence-graph cycle rank) and touches at most $2$ roots: with at most $1$ root, $c \le k/b$ gives $(r - 1 - 1/b)k \ge k/D$ nonroots; with $2$ roots, the subset crosses the whole chain so $k \ge b$ and $c + 1 \le 2k/b$, giving $(r - 1)k - 1 - c \ge (r - 1 - 2/b)k = k/D$ nonroots. For the ordinary test on $k \ge 2$ edges, $|V| - r \ge (r - 1)k + 1 - k/b - r \ge (k - 1)/D$ (and $k = 1$ is exact). In the expanded graph absorber, every selected graph edge adds $r - 2$ private vertices, shifting the reciprocal rooted bound from $1/a$ to $r - 2 + 1/a$ and the reciprocal ordinary bound identically since $|V| - r = (|V_{\mathrm{graph}}| - 2) + (r - 2)(k - 1)$. Letting $a \downarrow \frac{b}{b - 2}$ yields $r - 2 + \frac{b - 2}{b} = 1/D$, proving $\dabsr{r}(C_b^{(r),\mathrm{loose}}) \le D$ for all $b \ge 4$.
+
+\smallskip
+\noindent\textbf{Direct construction for $b = 3$.}
+To avoid parallel-edge triangles at $b = 3$, partition $E(L)$ into triples and prepare one fresh loose triangle $T$ per triple, matching its three edges bijectively to the three leave edges. Join each matched pair $(e_{\mathrm{in}}, e_{\mathrm{out}})$ by a chain of $m \ge 2$ steps through private intermediate $r$-edges $E_0 = e_{\mathrm{in}}, E_1, \dots, E_m = e_{\mathrm{out}}$: at step $s$ between $E_{s-1}$ and $E_s$, introduce a fresh junction vertex $c_s$ and two new $r$-edges containing $c_s$, placing one port from $E_{s-1}$ and one port from $E_s$ into the first new edge, a distinct port from each into the second new edge, and padding both privately to size $r$. Each step completes either $E_{s-1}$ or $E_s$ to a loose triangle. Include all terminal triangles, intermediate edges, and step edges in $A$: with $L$, choose left completions along every chain and decompose terminal triangles separately; without $L$, choose right completions.
+
+Place the terminal triangles first. A directional step (with $E_{s-1}$ old and $E_s$ new) is a loose triangle rooted at two distinct vertices of $E_{s-1}$: selecting $1, 2, 3$ of its edges uses at least $r - 1$, $2r - 3$, and $3(r - 1) - 2$ new vertices respectively, satisfying both rooted and ordinary tests at $D = \frac{3}{3r - 5}$. For any test set $W$, build each chain inward from both ends toward a deferred step $j \in \{1, \dots, m\}$, which omits both endpoint edges. The deferred step satisfies the ordinary test and loses at most $rD$ in the rooted test (and $0$ unless it contains a selected edge, in which case it contains a selected private step vertex or intermediate vertex). Each non-external vertex lies in at most $2$ steps, so averaging over $j = 1, \dots, m$ yields loss at most $2rDu/m$ on $u$ selected non-external vertices; using $u \le |W| \le (r + 1)(|W| - r)$ for $|W| > r$ gives both tests at $D + O_r(1/m)$. Letting $m \to \infty$ completes (1).
+\end{proof}
+
+\subsection{Global Random Transfer Below the Codegree Scale}\label{sec:loose-random}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main-loose}(2)]
+Let $F$ be a simple $r$-graph ($r \ge 3$) with no isolated vertices, $b \ge 2$ edges, divisibility solely by $b \mid e$, maximum pairwise edge intersection $h$, $\dabsr{r}(F) \le D$, and ordinary $r$-density at most $D$. Fix $\varepsilon > 0$ and assume $p \ge n^{-1/D + \varepsilon}$. Applying the ordinary $r$-density bound $1 \le D(2r - h - r) = D(r - h)$ to a maximizing pair of edges gives $1/D \le r - h$, so automatically $p n^{r - h} \ge n^{\varepsilon'}$ for a fixed $\varepsilon' > 0$. For $F = C_b^{(r),\mathrm{loose}}$, proper-path counts give ordinary $r$-density $\frac{b - 1}{b(r - 1) - r} \le D = \frac{b}{b(r - 1) - 2}$ and $h = 1$, yielding $p \ge n^{-(r - 1) + 2/b + \varepsilon}$ (strictly below the codegree scale $n^{-1}$ whenever $r, b \ge 3$).
+
+Because neither $pn \gg \log n$ nor $\Delta_{r-1}(X) = O(pn)$ holds below the codegree scale, we make four targeted modifications to Sections~\ref{sec:embedding}--\ref{sec:nibble} (fixing $a > D$ with $p \ge n^{-1/a + \lambda}$, the finite absorber library, host tolerances, $\eta$, and $\theta \ll \eta$, and using the same six slices $X_0, X_1, S_1, S_2, P$ with $X = X_0 \cup X_1$, $s = \theta p$, $z = \Theta(\eta p)$):
+\begin{enumerate}[label=(\roman*),nosep]
+\item \emph{Logarithmic degree allowance in Lemma~\ref{lem:cell-embed}:} Replace~\eqref{eq:cell-profile} for every $0 \le t \le r$ by
+\begin{equation}\label{eq:log-profile}
+\text{\# of sets containing any given $t$-set} \;\le\; C s n^{r - t} + (\log n)^C.
+\end{equation}
+Chernoff's bound gives~\eqref{eq:log-profile} for $X$ and gives maximum $t$-degree $O(\eta p n^{r-t} + \log^2 n)$ for every previously exposed slice union (so every remaining host loses at most $O(\eta p n + \log^2 n) = o(n)$ extensions at any codegree). In Step~1 of Lemma~\ref{lem:cell-embed}, for a forced edge $f$ and $i \ge 0$ additional fixed edges spanning $w$ vertices with $j$ fixed roots, the two terms of~\eqref{eq:log-profile} contribute
+\[
+O(s n^{r - w} z^{-i - 1}) + (\log n)^{O(1)} n^{-(w - j)} z^{-i - 1}
+\]
+(for $j \ge r$, bound the count on an $r$-subset of those fixed points using the polylogarithmic term). At $i = 0$ these are $O(s/z)$ and $o(1)$ (by rooted density); for $i \ge 1$ both are polynomially small (by ordinary and rooted density respectively). In Step~2, for injective expanded cells covering a $t$-set $U$, the mean is $O(s n^{r-t}) + (\log n)^{O(1)}$ and derivatives at $i \ge 1$ contribute $O((s/z) n^{-\lambda(i-1)}) + n^{-\Omega(1)}$. Applying Kim--Vu with $2\sqrt{xy} \le x + y$ for the polylogarithmic part recovers $O(s n^{r-t}) + (\log n)^{O(1)}$ with a first-term coefficient independent of $\sigma/\zeta$. The local lemma, $2^j$ conditional inflation, and colour-class $k$-subset bound then establish expanded cell sets obeying~\eqref{eq:log-profile} exactly as in Lemma~\ref{lem:cell-embed}.
+\item \emph{Size-only omni-absorber:} Create one cell per edge of $X$ (fixing its $r$ vertices). Order all cells in a line, and at each adjacent gap request $b$ separate free single $r$-edges in $S_1$, each assigned to both adjacent cells. A single free $r$-edge satisfies both tests of~\eqref{eq:hereditary-mr} since $D \ge 1/r$ (ordinary density $0$, rooted density $1/r$). Embed these gap edges in $S_1$ via the upgraded Lemma~\ref{lem:cell-embed}. At each cell, there are $O(1)$ possible $b$-divisible subsets formed by its optional $X$-edge and incident gap edges; embed one private constant-order $F$-absorber per option in $S_2$ rooted on the expanded cell vertex set. For any $L \subseteq X$ with $b \mid e(L)$, sweeping left to right and allocating $0$ through $b - 1$ edges from each gap clears every cell mod $b$, with the final cell clearing by total divisibility.
+\item \emph{Regularization and mixed-copy derivative:} Lemma~\ref{lem:near-unit} applies to any simple $r$-graph $F$ (averaging copies of $F$ inside a $v$-set yields a positive multiple of $K_v^{(r)}$, reducing to the swap induction on cliques). Placing unit weight per $f \in I$ uniformly on $H$-completions gives loads $z_e = O(\eta p)$ on $H$, because every intersection size $t \le h$ satisfies $\log^2 n \ll \eta p n^{r-t}$ (as $p n^{r-h} \ge n^{\varepsilon'}$). For the mixed-copy derivative through $e \in E(H)$ fixing $i \ge 1$ further random edges with $j$ vertices outside $e$: if the deterministic edge $f \in I$ has $k \in \{0, \dots, r\}$ vertices outside the prescribed union, the $t$-degree bound~\eqref{eq:log-profile} at its $r - k$ prescribed vertices bounds its relative derivative by
+\[
+O\bigl(n^{-j} \rho^{-i - 1}(\eta p + n^{-k} \log^2 n)\bigr).
+\]
+Both terms are polynomially small because ordinary $r$-density gives $i \le a j$ (for the $\eta p$ term, cancelling $1/\rho$) and $i + 1 \le a(j + k)$ (for the $n^{-k} \log^2 n$ term, counting all $i + 2$ edges on $r + j + k$ vertices). All other derivative estimates are unchanged, and $\Lambda = n^{v - r} p^{b - 1}$ grows polynomially (for loose cycles, $\Lambda \ge n^{1 - 2/b}$).
+\item \emph{Nibble, cover-down, and exact leave:} Section~\ref{sec:coverdown} applies verbatim, covering $M = I \cup P$ into $X_1$ and leaving $X_0$ untouched. Since $|E(X_0)| \to \infty$ \whp, deleting any $e(G) \bmod b$ edges of $X_0$ makes $G - T$ divisible and yields an exact-minimum leave via the simultaneous reserve property. Finally, whenever $n^r p(1 - p) \to \infty$, the roots-of-unity filter on the binomial edge count gives $\Prb(b \mid e(G)) = \frac{1}{b} + o(1)$, so conditioning on $b \mid e(G)$ inflates failure probabilities by only a constant factor $b + o(1)$, giving an exact $F$-decomposition \whp
+\end{enumerate}
+\end{proof}
+
+\subsection{Exact Decompositions of Uniform Random \texorpdfstring{$d$}{d}-Regular \texorpdfstring{$r$}{r}-Graphs}\label{sec:loose-regular}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main-loose}(3)]
+Let $F$ be as in Theorem~\ref{thm:main-loose}(2), set $d' := d$, and assume $d' \gg \log n$, $p := d' / \binom{n - 1}{r - 1} = o(1)$ satisfies $p \ge n^{-1/D + \varepsilon}$, $r \mid n d'$, and $b \mid (n d' / r)$. (For $F = C_b^{(r),\mathrm{loose}}$, this corresponds to $n^{2/b + \varepsilon} \le d' = o(n^{r - 1})$, shrinking $\varepsilon$ slightly if needed.) Let $R \sim \mathbb{G}^{(r)}(n, d')$.
+
+\smallskip
+\noindent\textbf{Step 1: Lower binomial coupling.}
+Since $d' \gg \log n$ and $d' = o(n^{r - 1})$, the condition $C\bigl((d'/n^{r - 1} + \log n / d')^{1/3} + 1/n\bigr) \le \gamma < 1$ of Dudek--Frieze--Ruci\'nski--\v{S}ileikis~\cite[Theorem~1 and \S5]{DFRS2017} holds with some $\gamma = o(1)$. The theorem is stated for $G^{(r)}(n, m)$ with $m = (1 - \gamma) n d' / r$, where $\gamma = o(1)$ is chosen in its allowed range and adjusted so that $m$ is an integer. Put $p_- := (1 - \delta) m / \binom{n}{r}$ with $\delta \to 0$ and $\delta^2 m \to \infty$. By Chernoff's bound, the binomial $r$-graph $G_- \sim G^{(r)}(n, p_-)$ has at most $m$ edges \whp; conditional on its edge count it is uniform, so it embeds into $G^{(r)}(n, m) \subseteq R$. This yields a coupling $G_- \subseteq R$ holding \whp\ with $p_- = (1 - o(1))p$.
+
+\smallskip
+\noindent\textbf{Step 2: Switching upper bound replacing an upper sandwich.}
+We prove that for every fixed edge set $B$ of size $|B| = O(\log^2 n)$ and every $r$-edge $e \notin B$, uniformly whenever $\Prb(B \subseteq R) > 0$,
+\begin{equation}\label{eq:hyper-switch}
+\Prb(e \in R \mid B \subseteq R) \;\le\; (1 + o(1)) p.
+\end{equation}
+Given any $d'$-regular $r$-graph $H$ containing $B \cup \{e\}$, fix an ordering of the vertices of $e$ as row~$1$ of an $r \times r$ array. Choose $r - 1$ further ordered edges of $H$ as rows $2, \dots, r$ (there are $(n d' (r - 1)!)^{r - 1}$ total choices of $r - 1$ ordered edges). Call a choice \emph{valid} if all $r$ rows are pairwise vertex-disjoint, none of rows $2, \dots, r$ lies in $B$, and none of the $r$ column $r$-sets is already an edge of $H$. Replacing the $r$ row edges by the $r$ column edges preserves all vertex degrees and yields a $d'$-regular $r$-graph $H'$ containing $B$ and excluding $e$.
+
+By regularity, a uniformly chosen ordered edge has uniform vertex marginals, so the fraction of choices failing row-disjointness is $O_r(1/n)$, the fraction hitting $B$ is $O_r(|B| / (n d')) = o(1)$, and any given column edge already belongs to $H$ with probability at most $d'(r - 1)! / n^{r - 1} = o(1)$ (given its first entry, the remaining $r - 1$ entries are independent uniform). Hence a $(1 - o(1))$-fraction of the $(n d' (r - 1)!)^{r - 1}$ forward choices are valid. Conversely, given $H'$ containing $B$ and excluding $e$, to recover the switching array we must select $r$ ordered edges of $H'$ as columns whose first entries are the fixed ordered vertices of $e$; there are at most $(d' (r - 1)!)^r$ reverse choices. Double counting gives
+\[
+\frac{\Prb(B \cup \{e\} \subseteq R)}{\Prb(B \subseteq R, e \notin R)}
+\;\le\; \frac{(d'(r - 1)!)^r}{(1 - o(1))(n d' (r - 1)!)^{r - 1}}
+\;=\; (1 + o(1)) \frac{d' (r - 1)!}{n^{r - 1}}
+\;=\; (1 + o(1)) p,
+\]
+proving~\eqref{eq:hyper-switch}.
+
+\smallskip
+\noindent\textbf{Step 3: High-moment upper count and cover-down.}
+For each $r$-edge $x \in \binom{[n]}{r}$, let $Z_x$ count copies of $F$ in $R \cup \{x\}$ containing $x$, and let $\mu = \Theta(\Lambda)$ be its binomial expectation at rate $p$. Set $t := \lceil \log^2 n \rceil$. Expanding $Z_x^t$ into nonnegative monomials of degree at most $(b - 1)t = O(\log^2 n)$ and applying~\eqref{eq:hyper-switch} iteratively to each monomial yields
+\[
+\E_R[Z_x^t] \;\le\; \E_{p'}[Z_x^t] \;\le\; \bigl((1 + o(1)) \mu\bigr)^t,
+\]
+where $p' := (1 + o(1)) p$ is the uniform upper rate in~\eqref{eq:hyper-switch}. Indeed, to verify the second inequality, grow the $t$ ordered copies of $F$ one by one: when the $s$-th copy is edge-disjoint from the union of the first $s - 1$ copies, its contribution is at most the binomial mean at $p'$, i.e.\ $(1 + o(1))\mu$; otherwise, specifying its nonempty intersection with the $O_b(t)$ earlier edges admits $O_b((1 + t)^b)$ choices, each contributing at most $n^{-\Omega(1)} \mu$ by the ordinary-$r$-density derivative bound. Since $(1 + t)^b n^{-\Omega(1)} = o(1)$, each factor contributes at most $(1 + o(1))\mu$.
+
+Applying Markov's inequality for each fixed relative error $\delta > 0$ gives $\Prb(Z_x \ge (1 + \delta)\mu) \le (1 + \delta/2)^{-t} = n^{-\omega(1)}$, so a union bound over all $\binom{n}{r}$ edges $x$ and diagonalization over $\delta \to 0$ yields $Z_x \le (1 + o(1))\mu$ simultaneously for all $x$ \whp\ Meanwhile, in $G_-$, all forced copy counts are simultaneously $(1 \pm o(1))\mu$ \whp
+
+Finally, run the binomial decomposition engine of Theorem~\ref{thm:main-loose}(2) on $G_-$ (sampling its slice colours conditionally on $G_-$, with half the original exponent slack), leaving $X_0 \subseteq G_-$ untouched. Every extra edge $e \in R \setminus G_-$ has $\Omega(\Lambda)$ completions to $F$ using $b - 1$ edges of $X_0$, while for every $x \in X_0$ the number of such extra-edge completions containing $x$ is at most the difference between $Z_x$ in $R$ and the corresponding forced count in $G_-$, hence $o(\Lambda)$ uniformly (no independence between the coupling and count bounds is needed). The collision local lemma of Section~\ref{sec:coverdown} covers all edges of $R \setminus G_-$ edge-disjointly into $X_0$. Letting $T \subseteq X_0$ be the set of reserve edges used, $G_- - T$ has edge count divisible by $b$ (since $b \mid e(R) = nd'/r$), so the simultaneous reserve property decomposes $G_- - T$ and hence $R$ exactly.
+\end{proof}
+
+\section{Linear Strip Absorbers and the Sparse-Reserve Size Law}\label{sec:reserve}
+
+This section proves Theorem~\ref{thm:main-reserve}, establishing optimal linear-order $K_q$-absorbers of bounded rooted degeneracy and the exact $\Theta(\log n / \log\log n)$ sparse-reserve absorber-size law at $p = n^{-1/q}(\log n)^C$ ($Cq > 3$).
+
+\subsection{Linear-Width Strip Transformers and Deterministic Cost of Density Slack}\label{sec:strip}
+
+\begin{construction}[Linear-Width Height-$h$ Strip Star Transformer]\label{con:strip}
+Fix $q \ge 4$, set $d := q - 1$ and $w := d(d - 1)$, and let $h \ge 2$. Construct a simple $d$-regular bipartite graph $D_h$ from two halves ($s \in \{0, 1\}$) as follows. In each half, take a root $o^{(s)}$ (assigned colour $s$) adjacent to $d$ level-$1$ vertices (colour $1 - s$), each adjacent to $d - 1$ private level-$2$ vertices (total $w$ level-$2$ vertices, colour $s$). For each level $t = 3, \dots, h$, introduce $w$ vertices indexed by $\Z/w\Z$ of alternating colour, joining each vertex $u$ at level $t - 1$ to $u + 0, \dots, u + (m_t - 1) \pmod w$ at level $t$, where $m_t := d - 1$ for odd $t$ and $m_t := 1$ for even $t$. Join the two level-$h$ layers across halves by cyclic shifts $0, \dots, m_{\mathrm{cross}} - 1 \pmod w$ of complementary degree $m_{\mathrm{cross}} := 1$ if $h$ is odd and $m_{\mathrm{cross}} := d - 1$ if $h$ is even (since the two level-$h$ layers have opposite colours, bipartiteness holds). Then $D_h$ is simple, $d$-regular, and bipartite with $2(1 + d + (h - 1)w) = O_q(h)$ vertices and $O_q(h)$ edges, and every transition contains the identity matching (shift~$0$).
+
+Form the \emph{strip star transformer} $T_h$ on vertex set $E(D_h) \cup \{x, x'\}$ with root set $R := R_0 \cup \{x, x'\}$, where $R_0$ consists of the $d$ edges incident to $o^{(0)}$. Put in $T_h$ all line-graph edges of $L(D_h)$ except those within $R_0$, and join $x$ and $x'$ to every nonroot $e \in E(D_h) \setminus R_0$. Forming one $q$-clique per vertex $z \in V(D_h) \setminus \{o^{(0)}\}$ from its $d$ incident edges plus $x$ or $x'$ according to bipartition colour yields two $K_q$-decompositions covering $T_h \cup \{x r : r \in R_0\}$ and $T_h \cup \{x' r : r \in R_0\}$, respectively.
+\end{construction}
+
+\begin{lemma}[Density and Degeneracy of $T_h$]\label{lem:strip-props}
+For every $q \ge 4$ and $h \ge 2$, the strip star transformer $T_h$ has $O_q(h)$ vertices, independent root set $R$, nonroot degree $2d$ (hence rooted degeneracy at most $2d$), and $m_2(T_h, R) \le q + \frac{1}{2(h - 1)}$.
+\end{lemma}
+
+\begin{proof}
+For any nonroot subset $S \subseteq V(T_h) \setminus R$ of size $m$, let $h_{\mathrm{in}}$ count line-graph edges between $S$ and $R_0$, and let $t_{\mathrm{cut}}$ count line-graph edges between $S$ and $(V(T_h) \setminus R) \setminus S$. Because every nonroot has line-graph degree $2(d - 1)$ plus $2$ edges to $\{x, x'\}$, we have $e(T_h[S \cup R]) = q m + \frac{h_{\mathrm{in}} - t_{\mathrm{cut}}}{2}$. Starting from each of the $w = d(d - 1)$ edges between levels $1$ and $2$ in half $0$ (each adjacent in $L(D_h)$ to a unique root edge in $R_0$) and following shift-$0$ identity edges through levels $2, 3, \dots, h$ yields $w$ pairwise vertex-disjoint paths in $L(D_h)$ of $h - 1$ nonroot edge-vertices each. Every path contributing to $h_{\mathrm{in}}$ either exits $S$ via a distinct cut edge counted in $t_{\mathrm{cut}}$ or places all $h - 1$ of its nonroots inside $S$, so $(h - 1)(h_{\mathrm{in}} - t_{\mathrm{cut}}) \le m$ and $e(T_h[S \cup R]) \le \bigl(q + \frac{1}{2(h - 1)}\bigr)m$. For the ordinary $2$-density test on $W$ ($|W| \ge 3$): if $|W \cap R| \ge 2$, the rooted bound implies $e(W) \le \bigl(q + \frac{1}{2(h - 1)}\bigr)(|W| - 2)$; if $|W \cap R| = r_0 \le 1$, each nonroot has at most $2(q - 2) + r_0$ neighbours in $W$, giving $e(W) \le (q - 2 + r_0)(|W| - r_0) \le q(|W| - 2) + 1$ for $|W| \ge q$, while for $3 \le |W| \le q - 1$ we have $\binom{|W|}{2} \le q(|W| - 2) + 1$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main-reserve}(1)]
+If $m = 0$, take the empty absorber. For a nonempty $K_q$-divisible $m$-edge leave $L$, we proceed in two steps.
+
+\smallskip
+\noindent\emph{Step 1: Linear-size initial absorber.} Introduce $q + 2$ fresh anchor vertices $A_{\mathrm{anc}}$. Express $\mathbf{1}_{E(L)}$ as an integral signed sum of $K_q$-indicators of $\ell^1$-norm $O_q(m)$ as follows:
+\begin{enumerate}[label=(\roman*),nosep]
+\item For each edge $uv \in E(L)$, subtract one $q$-clique using $u, v$ and $q - 2$ anchors.
+\item At each $v \in V(L)$, the remaining signed edge vector between $v$ and $A_{\mathrm{anc}}$ has coordinate sum divisible by $d = q - 1$ and $\ell^1$-norm $O_q(\deg_L(v))$. Subtract copies of a fixed $d$-subset of $A_{\mathrm{anc}}$ to reduce the sum to $0$, and realize each unit transfer $\mathbf{e}_a - \mathbf{e}_b$ as the difference of two $d$-subsets sharing $d - 1$ elements, using $O_q(\deg_L(v))$ signed $d$-subsets. Appending $v$ to each $d$-subset cancels all edges incident to $V(L)$.
+\item The remaining signed graph is supported entirely on the fixed $(q + 2)$-vertex anchor set $A_{\mathrm{anc}}$, is $K_q$-divisible, and has $\ell^1$-norm $O_q(m)$. By the integral $K_q$-decomposition theorem on $K_{q+2}$ (Wilson~\cite{Wilson1973} / Graver--Jurkat~\cite{GraverJurkat1973}), it lies in the fixed clique lattice on $A_{\mathrm{anc}}$; expanding in a fixed integral basis gives $O_q(m)$ signed $q$-cliques.
+\end{enumerate}
+Note that this anchor lift can repeat $q$-cliques with either sign; accordingly, we treat the signed expression as an \emph{indexed} list of $O_q(m)$ signed blocks and apply the indexed booster-and-hinge assembly of~\cite{DKP2024b} with fixed finite gadgets for fixed $q$ (giving each signed term its own private booster, with at most $\binom{q}{2}$ edge-matching pairs per block). This produces an initial $K_q$-absorber $A_0$ for $L$ with independent roots $V(L)$ and $O_q(m)$ vertices and edges.
+
+\smallskip
+\noindent\emph{Step 2: Linear anti-clique reduction.} Following~\cite[Lemma~10.5]{DKP2024} and~\cite{Kurz2026a}, replace every edge of $A_0 \cup L$ by an anti-edge $K_q - e$ on $q - 2$ fresh vertices (forming $\nabla(A_0 \cup L)$), and attach a private anti-clique absorber to $\nabla Q$ for each $q$-clique $Q$ in the two decompositions of $A_0$ and $A_0 \cup L$:
+\begin{itemize}[nosep]
+\item For $q = 3$, use the height-$h$ triangulated hexagonal cylinder ($h := \lceil 1/\varepsilon \rceil$) of~\cite[Theorem~1.14]{DKP2024}, which has $6h$ nonroots, rooted $2$-density $\le 3 + 1/h \le 3 + \varepsilon$, and nonroot degree at most $8 \le 4q$.
+\item For $q \ge 4$, form $S_0 := K_q$, $S_1 := \nabla S_0$, $S_2 := \nabla S_1$, a disjoint copy $S_0', S_1', S_2'$, a $(q - 2)$-clique bridge $W_e$ joined to $u, v, u', v'$ for each $e = uv \in E(S_2)$, and attach height-$h$ strip star transformers $T_h$ (Construction~\ref{con:strip}, $h := \lceil 1/(2\varepsilon) \rceil + 1$) along each group of $d$ bridge spokes. By Lemma~\ref{lem:strip-props} and concatenation (using the merged $S_2 \cup S_2' \cup \text{bridges}$ layer for density at $q = 4$, as in~\cite{Kurz2026a}), this achieves $m_2 \le q + \frac{1}{2(h - 1)} \le q + \varepsilon$.
+\end{itemize}
+Ordering the old auxiliary vertices of $A_0$ first (with no internal edges), then anti-edge vertices, then bridge vertices, then strip transformer vertices gives at most $\max(q + 1, 2d) \le 4q$ earlier neighbours per vertex (even ordered separately at $q = 4$), total nonroot count $O_q(m(1 + 1/\varepsilon))$, and $m_2(A, V(L)) \le q + \varepsilon$. Sharpness on connected circulant leaves $L(q, m)$ follows from the doubling inequality $e \ge q u + \frac{q(q-1)}{2} m$ of~\cite{Kurz2026a}, which forces $u = \Omega_q(m/\varepsilon)$ for $0 < \varepsilon \le 1$ (and $u = \Omega_q(m)$ by edge counting).
+\end{proof}
+
+\subsection{Proof of the Sharp Sparse-Reserve Size Law}\label{sec:reserve-proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main-reserve}(2)--(3)]
+\emph{Lower bound.} Fix $2q$ prescribed roots carrying the connected $K_q$-free divisible circulant leave $L(q, 1)$ of~\cite{Kurz2026a}. By the doubling inequality of~\cite{Kurz2026a}, any $K_q$-absorber in $G_p$ contains an active subgraph on $j \ge 1$ nonroots with at least $qj + c$ edges, where $c := \binom{q}{2} \ge 3$. Keeping only $qj + c$ edges, the expected number of such rooted active subgraphs on at most $a s_n$ nonroots is at most
+\[
+\sum_{1 \le j \le a s_n} n^j (j + 2q)^{2(qj + c)} p^{qj + c}
+\;\le\; \sum_{1 \le j \le a s_n} n^{-c/q + a q(2 + C) + o(1)},
+\]
+since $(j + 2q)^{2q} (\log n)^{Cq} \le (\log n)^{(2 + C)q + o(1)}$ and $s_n \log\log n = \log n$. For $0 < a < \frac{c}{q^2(2 + C)}$ this expectation tends to $0$, giving the $\Omega_{q,k,C}(s_n)$ lower bound by Markov's inequality (persisting in any subhost and at any smaller $p$ by monotonicity). At $p \le n^{-1/q - \beta}$ ($\beta > 0$), the identical sum over $1 \le j \le n^\gamma$ ($0 < 2\gamma < \beta$) is bounded by a geometric series of ratio $O(n^{2\gamma - \beta}) = o(1)$, yielding the polynomial-order obstruction.
+
+\smallskip
+\noindent\emph{Upper bound.} Set $\varepsilon := \alpha / s_n$ with $0 < \alpha/q < Cq - 3$; note that because $\alpha$ must shrink proportionally to $Cq - 3$, the resulting upper-bound constant grows like $\frac{1}{Cq - 3}$ as $Cq \to 3^+$. For any $K_q$-divisible leave $L$ on at most $k$ roots ($m \le \binom{k}{2}$), Theorem~\ref{thm:main-reserve}(1) yields a deterministic absorber $A$ with $u = |V(A) \setminus V(L)| = O_{q, k, \alpha}(s_n)$, rooted degeneracy $D_0 \le 4q$, and $m_2(A, V(L)) \le q + \varepsilon$.
+
+Partition $[n]$ into $\mbin := \lceil K \log n \rceil$ bins ($K > \frac{k + 2}{\log 2}$) uniformly at random. Since $\delta(G) \ge (1 - \frac{1}{8q})n$, Chernoff's bound and a union bound show that there exists a deterministic partition into $\mbin$ bins of sizes $(1 + o(1)) n/\mbin$ in which every vertex has at most $\frac{1}{6q} \cdot \frac{n}{\mbin}$ non-neighbours (counting itself) in every bin.
+
+Fix any request $L$ on a root set $R \subseteq [n]$ ($|R| \le k$) and delete $R$ from all bins. Inside any single bin, define a random greedy embedding $\Phi$ of $V(A) \setminus R$ in the rooted degeneracy order: at each step, map the next vertex uniformly among unused bin vertices adjacent in $G$ to all its $\le 4q$ previously embedded neighbours. At most $4q \cdot \frac{1}{6q}\frac{n}{\mbin} + u = (\frac{2}{3} + o(1))\frac{n}{\mbin}$ vertices are ruled out, leaving at least $c_0 n / \mbin$ available choices at every step (with $c_0 := 1/5$ for large $n$).
+
+Let $Z$ be the probability mass (under $\Phi$) of embeddings whose $e(A)$ edges all survive $p$-thinning in this bin, so $\E[Z] = p^{e(A)}$. For two independent greedy embeddings $\Phi_1, \Phi_2$, conditional on $\Phi_1$, the probability that $\Phi_2$ shares at least $j$ nonroot images with $\Phi_1$ is at most $\binom{u}{j} u^j (c_0 n / \mbin)^{-j} \le (u^2 \mbin / (c_0 n))^j$ (specify $j$ positions in $\Phi_2$ and $j$ target images in $\Phi_1$, then expose $\Phi_2$ in degeneracy order). Whenever $\Phi_1$ and $\Phi_2$ share exactly $j$ nonroot images, they share at most $(q + \varepsilon)j$ edges by rooted density $m_2(A, R) \le q + \varepsilon$. Hence
+\[
+\frac{\E[Z^2]}{(\E[Z])^2}
+\;\le\; 1 + \sum_{j = 1}^u \left(\frac{u^2 \mbin}{c_0 n p^{q + \varepsilon}}\right)^j
+\;=\; 1 + o(1),
+\]
+because $n p^{q + \varepsilon} = n^{-\varepsilon/q} (\log n)^{C(q + \varepsilon)} = (\log n)^{Cq - \alpha/q + o(1)}$, while $u^2 \mbin = O\bigl((\log n)^3 / (\log\log n)^2\bigr)$ and $Cq - \alpha/q > 3$. By Paley--Zygmund, each bin fails to contain an embedded copy of $A$ with probability at most $1/2$ for large $n$. Because $R$ is independent in $A$, the $\mbin$ bins use pairwise disjoint edge trials, so all $\mbin$ bins fail with probability at most $2^{-\mbin} \le n^{-(k + 2)}$. Union-bounding over all $O_k(n^k)$ labelled requests $L$ on at most $k$ roots completes (2).
+
+\smallskip
+\noindent\emph{Cycle and hypergraph reserve analogues.} For $C_\ell$ ($\ell \ge 4$), replacing $q$ by $D := \frac{\ell}{\ell - 2}$ and using the linear-order $C_\ell$-absorbers of~\cite{Kurz2026a} (which have bounded rooted degeneracy for fixed $\ell$: order tour vertices first after old roots, then hubs, then path interiors, respecting the two-cycle padding), the identical argument yields $\Theta_{\ell, k, C}(s_n)$ in $G(n, p)$ at $p = n^{-(\ell-2)/\ell}(\log n)^C$ for every $k \ge 2\ell$ and $C \cdot \frac{\ell}{\ell - 2} > 3$.
+
+For any $K_q^{(r)}$ ($q > r \ge 3$) and any proved upper endpoint $D$, the same bin second moment with a \emph{constant-order} absorber of density $\le D + \varepsilon$ (taking $\varepsilon$ small) yields simultaneous bounded-order prescribed-root absorption in $G^{(r)}(n, p)$ for $p \ge n^{-1/D + \beta}$ ($\beta > 0$). Conversely, at $p = O(n^{-1/D_-})$ (where $D_- = \binom{q-1}{r-1} B_{r-1}(q-1)/r = (\frac{2}{r!} - o_r(1))q^{2r-3}$ is the strict active-link lower bound of~\cite{Kurz2026a}), the first moment over finitely many patterns on any fixed order cap vanishes on the explicit complete $r$-partite leave, pinning down the leading local exponent $(r!/2 + o_r(1))q^{3-2r}$ as $n \to \infty$ first.
+\end{proof}
+
+\begin{remark}[Compatibility with Dense Fractional Remainders]\label{rem:frac-compat}
+If a host $G$ has $\delta(G) \ge (1 - \frac{1}{16q})n$, then for every leave $L \subseteq G$ on at most $k$ roots, removing the $O_{q,k,C}(s_n)$-vertex absorber $A \subseteq G_p$ supplied by Theorem~\ref{thm:main-reserve}(2) reduces minimum degree by at most $O_{q,k,C}(s_n) = o(n)$. Consequently, any dense fractional $K_q$-decomposition theorem with $O_q(n^{2-q})$ weights valid at $\delta \ge (1 - \frac{1}{15q})n$ (e.g.~\cite{BKLO2016}) supplies a single fractional remainder on $G - A - L$ compatible with both integral states of $A \subseteq G_p$. (This local compatibility remark yields no sparse global fractional threshold.)
+\end{remark}
+
+\section{Deterministic Absorber Improvements for \texorpdfstring{$K_{2,t}$}{K\_\{2,t\}} and \texorpdfstring{$K_q^{(r)}$}{K\_q\textasciicircum(r)}}\label{sec:deterministic-improvements}
+
+This section gives complete, self-contained proofs of the three deterministic parts of Theorem~\ref{thm:main-det}, which supply the odd-$t$ $K_{2,t}$ entry and the tightened $K_5^{(3)}$ and general-$K_q^{(r)}$ suspension entries of Table~\ref{tab:main-thresholds}.
+
+\subsection{Unified Proof of \texorpdfstring{$\dabs(K_{2,t}) = 2$}{d\_abs(K\_\{2,t\}) = 2} for Every \texorpdfstring{$t \ge 2$}{t >= 2}}\label{sec:k2t}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main-det}(1)]
+\emph{Lower bound and sharp order obstruction (all $t \ge 2$).} Take as leave $L = C_m$, a single cycle of length $m \ge 4t$ divisible by $2t$ (for $\dabs$, $m = 4t$ suffices); $L$ is $K_{2,t}$-divisible and $K_{2,t}$-free. Let $A$ be any $K_{2,t}$-absorber for $L$ with independent roots $V(L)$. Write ``plus'' for the decomposition of $A \cup L$ and ``minus'' for the decomposition of $A$. Split every $K_{2,t}$ block into its $t$ length-$2$ paths sharing the same unordered hub pair (when $t = 2$, fix one of the two opposite sides as the hub pair of each $C_4$ block). All linear algebra below takes edge coordinates over $\F_2$, while retaining signs for counting.
+
+When $t \ge 3$, process each unordered hub pair as follows: first cancel identical length-$2$ paths occurring with opposite signs (deleting both of their edges from the active system; this is valid because neither edge can lie in $L$). Next, pair off as many remaining opposite-sign paths on that hub pair as possible; each paired pair forms a $4$-cycle called a \emph{mixed group}. The leftover paths on that hub pair all share a single sign, and their count is a multiple of $t$ (since original signed counts were multiples of $t$). Partition these leftover paths arbitrarily into lots of size $t$, called \emph{pure groups}. No hub pair belongs to pure groups of opposite signs.
+
+Construct an auxiliary graph $\calG_{\mathrm{aux}}$ whose vertices are all remaining path occurrences: join two paths if they share a non-leave edge (necessarily one plus and one minus), and also join the two paths of every mixed group. (For $t = 2$, skip cancellations and pairing entirely: treat every original block as a $2$-path group and join both paths of every block in $\calG_{\mathrm{aux}}$ in addition to shared-edge adjacencies.) Call a path \emph{pinned} if it contains an edge of $L$. Discard every component of $\calG_{\mathrm{aux}}$ containing neither a pinned path nor a pure path (this deletes entire mixed groups and matched pairs of edges). Finally, restrict to the connected component of the \emph{underlying edge graph} containing $L$ (which retains every group whole since each group is connected in the edge graph). Let $e$ be the number of remaining non-leave edges, $u$ the number of used nonroots, $P$ the number of remaining pure groups (for $t = 2$, the number of remaining original blocks), and $M'$ the number of remaining mixed groups ($M' = 0$ for $t = 2$). Counting edge occurrences gives $2e + m$ edge incidences across $tP + 2M'$ paths of length $2$, so
+\begin{equation}\label{eq:k2t-count}
+tP + 2M' \;=\; e + \frac{m}{2}.
+\end{equation}
+
+For each group of size $s \in \{2, t\}$, consider its $(s - 1)$-dimensional $\F_2$-space of zero-sum binary weightings on its $s$ paths, and map the direct sum of these spaces (dimension $(t - 1)P + M'$) to $\F_2^{E}$ by sending each path to its $2$-edge vector. The image lies inside the binary cycle space of the connected edge graph (whose dimension is $(e + m) - (u + m) + 1 = e - u + 1$), because each hub receives even parity within every group and every middle vertex has degree $2$ in its path. A vector lies in the kernel of this map if and only if its coefficients are constant on every component of $\calG_{\mathrm{aux}}$, vanish on every pinned component, and satisfy the zero-sum equation on every pure group.
+
+We claim that every unpinned remaining component $K$ of $\calG_{\mathrm{aux}}$ (for $t \ge 3$) contains at least \emph{four} pure paths. Indeed, every non-leave edge in $K$ joins one plus path and one minus path, so $K$ has equally many plus and minus paths; mixed groups contribute one of each sign, so $K$ has equally many pure plus and pure minus paths. Zero pure paths was discarded. If $K$ had exactly two pure paths (one plus, one minus), summing the $\F_2$ vertex-boundaries of all paths in $K$ would give $0$ (each edge occurs twice), and mixed-group boundaries cancel in pairs, forcing the two pure paths to have the exact same hub pair, contradicting that no hub pair occurs in pure groups of opposite signs.
+
+We now bound the kernel dimension $\nu$ for every $t \ge 2$:
+\begin{itemize}[nosep]
+\item \emph{Case $t = 2$:} Every unpinned component was discarded, so $\nu = 0 = (t/2 - 1)P$.
+\item \emph{Case $t \ge 4$:} The number of unpinned components is at most $tP / 4$, so $\nu \le \frac{t}{4} P \le \bigl(\frac{t}{2} - 1\bigr) P$.
+\item \emph{Case $t = 3$:} Form the binary matrix $M_{\mathrm{pure}}$ whose $P$ rows are the pure-group zero-sum equations and whose columns are the unpinned components of $\calG_{\mathrm{aux}}$. Each row has $3$ \emph{slots} (counting actual pure paths before mod-$2$ reduction). A column that reduces to the zero vector mod $2$ must have even multiplicity in every row where it appears (hence multiplicity $2$ in each $3$-slot row); since it contains $\ge 4$ slots, it touches at least $2$ rows, and no row can serve two zero columns ($2 + 2 > 3$). Let $z$ be the number of zero columns, and mark all $h \ge 2z$ rows they touch. Each marked row has at most $1$ unmarked slot remaining, so any other column touching a marked row has an equation reading $x_c = 0$ (if that slot is pinned, the row imposes no constraint) and is forced to $0$ in the kernel. Delete all forced columns and set aside the $z$ zero columns. The remaining $k$ nonzero columns each have all $\ge 4$ of their slots on unmarked rows, giving $4k \le 3(P - h)$. Furthermore, a row basis of the remaining matrix must collectively meet every nonzero column, and each row meets at most $3$ columns (mod-$2$ cancellation only reduces support), so $\operatorname{rank} \ge k/3$. Therefore
+\[
+\nu \;\le\; z + \frac{2k}{3} \;\le\; \frac{h}{2} + \frac{P - h}{2} \;=\; \frac{P}{2} \;=\; \Bigl(\frac{t}{2} - 1\Bigr) P.
+\]
+\end{itemize}
+
+In every case $t \ge 2$, the image dimension is at least $(t - 1)P + M' - (\frac{t}{2} - 1)P = \frac{t}{2} P + M' = \frac{e}{2} + \frac{m}{4}$ by~\eqref{eq:k2t-count}. Comparing with the cycle rank $e - u + 1$ yields
+\begin{equation}\label{eq:k2t-lower}
+\frac{e}{2} + \frac{m}{4} \;\le\; e - u + 1
+\qquad\Longleftrightarrow\qquad
+e \;\ge\; 2u + \frac{m}{2} - 2.
+\end{equation}
+Because $V(L)$ is independent and $L$ is $K_{2,t}$-free, we have $u > 0$, so $m_2(A, V(L)) \ge \frac{e}{u} \ge 2 + \frac{m/2 - 2}{u} > 2$ strictly (as $m \ge 4t \ge 8$). Moreover, density $\le 2 + \delta$ ($0 < \delta \le 1$) forces $u \ge \frac{m/2 - 2}{\delta} = \Omega_t(m/\delta)$.
+
+\smallskip
+\noindent\emph{Upper bound and linear order (all $t \ge 2$, including odd $t$).} Given any nonempty $K_{2,t}$-divisible $m$-edge leave $L$, build a $K_{2,t}$-decomposable padding graph $Z$ as follows: if $t$ is odd, pair the odd-degree vertices of $L$ and place one copy of $K_{2,t}$ (with fresh middle vertices) on each such hub pair, making all degrees even; then join one representative vertex from each nonempty component of the resulting graph to one common fresh hub by two copies of $K_{2,t}$ (with fresh middle vertices). The padded graph $L \cup Z$ is connected on its edge support, has all degrees even, and has even edge count $M \ge 4t$ divisible by $2t$ with $M = O_t(m)$. Introducing all hubs before middle vertices makes $Z$ rooted $2$-degenerate.
+
+Let $X = (x_i)_{i \in \Z/M}$ be an Euler tour of $L \cup Z$ (so $M$ is even, consecutive vertices satisfy $x_i \neq x_{i+1}$, and because $L \cup Z$ is simple, $x_{i-1} \neq x_{i+1}$ whenever an edge is not immediately retraced; in fact an Euler tour of a simple graph traverses no edge twice, hence $x_{i-1} \neq x_{i+1}$ at every position $i$). Let $Y$ be a vertex-disjoint Euler tour of a $K_{2,t}$-decomposable $2$-degenerate graph of $M$ edges: take $M/(2t)$ copies of $K_{2,t}$ on two common fresh hubs with private middles if $M/(2t)$ is even (or $t$ is even); if both $t$ and $M/(2t)$ are odd, then $M/(2t) \ge 3$ (as $M \ge 4t$), so arrange $M/(2t)$ hub pairs in a simple cycle with one copy per pair.
+
+Fix an even integer $h \ge 4$ and morph $X$ to $Y$ in $h$ alternating steps: in step $s = 1, \dots, h$, replace all positions of parity $s \bmod 2$ by fresh distinct vertices (for $s \le h - 2$) or by the corresponding positions of $Y$ (for $s = h - 1, h$). At each replaced position $j$, its two unchanged neighbours $v_{j-1}, v_{j+1}$ are distinct (by $x_{i-1} \neq x_{i+1}$, freshness, and simplicity of $Y$); add $t - 1$ private length-$2$ paths between $v_{j-1}$ and $v_{j+1}$. Together with either the old length-$2$ path $(v_{j-1}, v_j^{\mathrm{old}}, v_{j+1})$ or the new length-$2$ path $(v_{j-1}, v_j^{\mathrm{new}}, v_{j+1})$, these form a copy of $K_{2,t}$. Intermediate tours are simple and edge-disjoint (each tour connects a distinct pair of parity classes, with at least one class fresh and injective). Include $Z$, $E(Y)$, all intermediate tours, and all private paths in $A$ (total $O_t(hm)$ nonroots). With $L$, choose old paths at every move and decompose $Y$ separately; without $L$, choose new paths and decompose $Z$ separately.
+
+To bound $m_2(A, V(L))$, place $Z$ and $Y$ first (rooted $2$-degenerate). The $h - 1$ intermediate tours link consecutive parity classes; defer one of the $h - 3$ fresh-to-fresh intermediate tours until last, building inward from both ends up to it, and append all private paths last. Every non-deferred tour introduces fresh vertices of degree $2$ into already-placed classes (rooted $2$-degenerate). The deferred tour is a simple cycle, so on any test set $W$ it contributes at most its number of selected vertices inside $W$; summing over all $h - 3$ eligible fresh-to-fresh tours counts each selected nonroot at most twice. Choosing the minimum-loss deferred tour for $W$ yields rooted density $\le 2 + \frac{2}{h - 3}$ and ordinary $2$-density $\le 2 + \frac{6}{h - 3}$ (using $|W|/(|W| - 2) \le 3$ for $|W| \ge 3$, while $|W| = 2$ is automatic). Choosing $h = \Theta(1/\delta)$ proves both $\dabs(K_{2,t}) \le 2$ and the matching $O_t(m/\delta)$ order upper bound.
+\end{proof}
+
+\subsection{Blockwise Lower Bound for All \texorpdfstring{$3$}{3}-Uniform Cliques}\label{sec:k53-lower}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main-det}(2)]
+Fix $k \ge 4$ ($q = k + 1$) and $C := \binom{k + 1}{3}$. Take the $K_{k+1}^{(3)}$-divisible complete tripartite leave $L$ with three equal parts of size equal to a common multiple of all divisibility moduli $\binom{k+1-i}{3-i}$ ($0 \le i < 3$); $L$ contains no $K_{k+1}^{(3)}$ copy. Given any $K_{k+1}^{(3)}$-absorber $A$ for $L$, cancel common blocks from the with-leave (positive) and without-leave (negative) decompositions. For each active nonroot $x$, let $B_x$ be the number of active negative blocks containing $x$. Its link is a nonempty simple closed graph $K_k$-trade, so $B_x \ge 2k - 2$ by the Gray--Ramsay bound (reproved in~\cite{Kurz2026a}).
+
+Consider a single active negative block $S$ ($|S| = k + 1$). Assign charge $1/B_x$ to each nonroot $x \in S$ and charge $0$ to each root in $S$. We claim that the total charge on $S$ is at most $\frac{k}{2k - 2} + \frac{1}{(k - 1)^2}$:
+\begin{itemize}[nosep]
+\item \emph{Case 1: Some active positive block meets $S$ in $k$ vertices.} Let $y$ be the unique omitted vertex of $S$. If $y$ is a root, its charge is $0$ and the other $k$ vertices contribute at most $\frac{k}{2k - 2}$. If $y$ is a nonroot, then in the link of $y$, no positive $K_k$-block can contain $3$ vertices of $S - y$ (since that triple already lies in the other positive block). Covering all $\binom{k}{2}$ pairs of $S - y$ therefore requires at least $k - 1$ positive incidences at every vertex of $S - y$. The negative link of $y$ has the same vertex replications; by linearity of negative link blocks, counting all other negative blocks through $y$ meeting $S - y$ gives $B_y \ge 1 + k(k - 2) = (k - 1)^2$, yielding total charge $\le \frac{k}{2k - 2} + \frac{1}{(k - 1)^2}$.
+\item \emph{Case 2: Every active positive block meets $S$ in at most $k - 1$ vertices.} Fix any nonroot $x \in S$, and let $h$ be the maximum intersection size of $S - x$ with any positive link block of $x$; then $2 \le h \le k - 2$.
+  \begin{itemize}[nosep]
+  \item If $h = 2$, the replication argument of Case~1 yields $B_x \ge (k - 1)^2$.
+  \item If $h = 3$, every vertex of $S - x$ has replication at least $\lceil (k - 1)/2 \rceil$, giving $B_x \ge 1 + k(\lceil (k - 1)/2 \rceil - 1) \ge 2k$ for all $k \ge 6$. At $k = 5$, the $2$ vertices outside a maximizing triple each need at least $3$ positive link blocks to cover their edges to that triple, while the $3$ inside vertices each have replication $\ge 2$; a replication sum of $12$ would force all $3$ inside vertices to have replication $2$, requiring each inside vertex to belong to a second positive block containing \emph{both} outside vertices, impossible by linearity. Thus the replication sum is at least $13$ (in fact exhaustive check gives $14$), yielding $B_x \ge 1 + 13 - 5 = 9$.
+  \item If $4 \le h \le k - 2$, the $k - h$ vertices outside a maximizing intersection each require at least $h$ positive link blocks and the $h$ inside vertices each require at least $2$, giving $B_x \ge 1 + (k - h)(h - 1) + h = 2k - 2 + (h - 3)(k - 1 - h) \ge 3k - 7$.
+  \end{itemize}
+  Combining these cases yields $B_x \ge 9, 9, 11$ for $k = 4, 5, 6$ respectively and $B_x \ge 2k$ for all $k \ge 7$. In every case $(k + 1)/B_x \le \frac{k}{2k - 2} + \frac{1}{(k - 1)^2}$.
+\end{itemize}
+Summing charges over all active negative blocks counts every active nonroot exactly once, while the active absorber edge count is $C$ times the negative block count (and some active nonroot exists because $V(L)$ is independent and $L$ is $K_{k+1}^{(3)}$-free). Thus $e(A_{\mathrm{act}}) / u_{\mathrm{act}} \ge C / (\frac{k}{2k - 2} + \frac{1}{(k - 1)^2})$, which strictly exceeds $\frac{k(k-1)^2}{3}$ for all $k \ge 4$ and equals $\frac{90}{7}$ at $k = 4$.
+
+\smallskip
+\noindent\textbf{Sharpened $K_5^{(3)}$ lower bound $\dabsr{3}(K_5^{(3)}) \ge \frac{66}{5}$ and inadmissibility.}
+Specialize to $k = 4$ ($C = 10$). In a simple graph $K_4$-trade of volume $B$ per sign, every used vertex has equal replication on both sides and replication at least $2$ (replication $1$ forces a common block). For any negative $4$-block $Q$, if no positive block meets $Q$ in $3$ points, every point of $Q$ needs replication $\ge 3$ to cover its pairs in $Q$, giving $B \ge 1 + 4(3 - 1) = 9$ by negative linearity; otherwise the point outside the positive triple needs replication $\ge 3$ and the remaining three need $\ge 2$, giving $B \ge 6$. At volume $B = 6$, every negative block has \emph{exact} replication profile $(3, 2, 2, 2)$, and the omitted point of the positive triple is uniquely the replication-$3$ point.
+
+Now return to a negative $5$-block $S$ in the cancelled $K_5^{(3)}$-absorber with charge $1/B_x$ per nonroot $x \in S$. If no positive block meets $S$ in $4$ points, every nonroot in $S$ has $B_x \ge 9$, giving charge at most $5/9 < 25/33$. Otherwise write $S = Q \cup \{y\}$ where $Q$ is contained in a positive $5$-block. If $y$ is a root, the charge is at most $4/6 < 25/33$. If $y$ is a nonroot, no positive link block at $y$ contains a triple of $Q$, so $B_y \ge 9$. Unless all four vertices of $Q$ are nonroots with $B_x = 6$, the charge on $S$ is at most $\frac{3}{6} + \frac{1}{7} + \frac{1}{9} = \frac{95}{126} < \frac{25}{33}$.
+
+In the remaining case (all four $x \in Q$ are nonroots with $B_x = 6$), we claim $B_y \ge 11$. Indeed, for each $x \in Q$, the volume-$6$ link at $x$ shows that $y$ has replication $3$ in $\operatorname{lk}(x)$, so in \emph{every} negative $5$-block containing $\{x, y\}$, the remaining three vertices complete with $x$ to a positive $4$-set in a block omitting $y$. Consequently, in $\operatorname{lk}(y)$, no negative $4$-block meeting $Q$ intersects any positive link block in $3$ points, so \emph{every} vertex lying in any such negative block has link replication at least $3$ in $\operatorname{lk}(y)$. Suppose for contradiction that $B_y \le 10$. Then the four vertices of $Q$ each have replication $3$ in $\operatorname{lk}(y)$ (giving $8$ distinct other negative blocks meeting $Q$ once, plus at most $1$ negative block disjoint from $Q$), while the $6$ pairs of $Q$ require $6$ distinct positive blocks meeting $Q$ in $2$ points each, exhausting all $12$ positive incidences on $Q$. For every exterior vertex $z \notin Q$ in $\operatorname{lk}(y)$, let $a_z$ count its neighbours in $Q$: by those $6$ positive blocks, $a_z$ is even and equals its incidence count among the $8$ negative blocks meeting $Q$; moreover $a_z > 0$ because minimum replication is $2$ and at most $1$ negative block avoids $Q$. If $a_z = 2$, then $z$ must lie in the unique possible negative block avoiding $Q$ (to reach replication $\ge 3$), so at most $4$ exterior vertices satisfy $a_z = 2$. Since $\sum_z a_z = 24$ and every other exterior vertex has $a_z = 4$, there are at most $8$ exterior vertices (at most $12$ vertices total in $\operatorname{lk}(y)$) and at least one exterior vertex $z$ has $a_z = 4$ (hence replication $\ge 4$), requiring $3 \cdot 4 = 12$ distinct neighbours in $\operatorname{lk}(y)$ by linearity, impossible on at most $12$ vertices.
+
+Thus $B_y \ge 11$, so every negative block has charge at most $\frac{4}{6} + \frac{1}{11} = \frac{25}{33}$, yielding $e(A_{\mathrm{act}}) / u_{\mathrm{act}} \ge 10 / (25/33) = \frac{66}{5}$. Moreover, the inequality is strict: let $P$ be the positive block covering a leave edge $f \in E(L)$; since $L$ is clique-free, $P$ contains a nonroot $x$. For two vertices $f_1, f_2 \in f$, the triple $x f_1 f_2$ is an active absorber edge and therefore belongs to an active negative block containing at least two roots ($f_1, f_2$). That block has charge at most $3/6 < 25/33$, forcing every absorber of $L$ to have rooted ratio strictly above $\frac{66}{5}$ and making $\frac{66}{5}$ inadmissible.
+\end{proof}
+
+\subsection{Exact Hereditary Density of the Prime-Power Polynomial Suspension}\label{sec:k53-upper}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main-det}(3)]
+Fix $r \ge 3$, $k = q - 1 \ge \max(4, r)$, and any prime power $P \ge k$. Set $C := \binom{k + 1}{r}$ and $D' := \dsus = \frac{(2P^{r-1} - 1)C}{kP - k + 1}$.
+
+Choose $k$ distinct evaluation coordinates in $\F_P$ and form $k$ disjoint base parts of size $P$ each, plus two apices $a, b$ (total $kP + 2$ vertices). Let $\mathcal{P}$ be the family of evaluation words of polynomials over $\F_P$ of degree $< r - 1$, and let $\mathcal{N} := \{f + X^{r-1} : f \in \mathcal{P}\}$. Each word is a transversal of the $k$ base parts. By Lagrange interpolation, both $\mathcal{P}$ and $\mathcal{N}$ cover every transversal $(r - 1)$-set exactly once, and no two words in $\mathcal{P} \cup \mathcal{N}$ agree in $r$ positions (two words in the same family differ by degree $< r - 1$; across families they differ by degree $r - 1$). Taking positive $q$-blocks $a\mathcal{P} \cup b\mathcal{N}$ and negative $q$-blocks $b\mathcal{P} \cup a\mathcal{N}$ yields a simple closed $K_q^{(r)}$-trade of volume $2P^{r-1}$ covering exactly $2P^{r-1} C$ edges. Deleting the $C$ edges of any single root block $S$ yields a booster with full rooted ratio exactly $\frac{(2P^{r-1} - 1)C}{kP - k + 1} = D'$.
+
+To verify both hereditary tests~\eqref{eq:hereditary-mr} at $D'$, consider any vertex subset $W$ containing $s$ base vertices and $j \in \{0, 1, 2\}$ apices. By the Maclaurin / elementary symmetric mean inequality (balancing the $k$ part sizes), the number of transversal $(r - 1)$-sets in $W$ is at most $\binom{k}{r - 1}(s/k)^{r - 1}$. Each transversal $(r - 1)$-set extends to at most $2(k - r + 1)$ base-only edges (each counted $r$ times) and to $j$ apex edges. Hence the \emph{full} trade shadow induces at most
+\[
+E(s, j) \;:=\; \Bigl(\frac{2(k - r + 1)}{r} + j\Bigr)\binom{k}{r - 1}\Bigl(\frac{s}{k}\Bigr)^{r - 1} \;\le\; 2C\Bigl(\frac{s}{k}\Bigr)^{r - 1}
+\]
+edges on $W$, with equality at $(s, j) = (kP, 2)$. Direct substitution yields
+\[
+\frac{D'}{C} \;\ge\; \frac{2P^{r - 2}}{k} \;\ge\; 2,
+\qquad
+E(kP, 2) - E(kP, 1) \;=\; \binom{k}{r - 1} P^{r - 1} \;\ge\; D'
+\]
+(for the second, use $r(kP - k + 1) \ge 2(k + 1)$ since $r \ge 3$ and $P \ge k \ge 4$).
+
+\smallskip
+\noindent\emph{Rooted test:} Including all $k + 1$ vertices of $S$ for free ($s \ge k$, $j \in \{1, 2\}$), we verify $E(s, j) \le C + D'(s + j - k - 1)$ on the applicable intervals. Because $E(s, j)$ is convex in $s$, it suffices to check the endpoints:
+\begin{itemize}[nosep]
+\item At $s = kP$, $j = 2$ holds with equality, and $j = 1$ holds because $E(kP, 2) - E(kP, 1) \ge D'$.
+\item At $j = 2, s = k$, $E(k, 2) = 2C \le C + D'$.
+\item At $j = 1, s = k$, only the root block $S$ is selected, giving $0$ booster edges.
+\item At $j = 1, s = k + 1$: for $r \ge 4$, $E(k + 1, 1) \le 2e C$ while $D'/C \ge 2k^{r - 3} \ge 8 > 2e - 1$; for $r = 3$, $E(k + 1, 1)/C = \frac{(2k - 1)(k + 1)}{k^2} < 3 \le 1 + D'/C$.
+\end{itemize}
+
+\smallskip
+\noindent\emph{Ordinary test (even on the full shadow):} For $s + j \le r$ simplicity is immediate. For $s + j \ge r + 1$, we verify $E(s, j) \le 1 + D'(s + j - r)$ at endpoints of $s \in [r + 1 - j, kP]$:
+\begin{itemize}[nosep]
+\item At $s = kP$, this follows from the rooted endpoint $E(kP, 2) = C + D'(kP + 1 - k)$, $D' \ge C$, $k + 1 - r \ge 1$, and the saving $E(kP, 2) - E(kP, 1) \ge D'$ per omitted apex.
+\item At $s = r + 1 - j$: for $r \ge 4$, $E(r + 1 - j, j) \le 2e C \le D'$; for $r = 3$ and $k \ge 4$, $E(4 - j, j) \le 2C \le D'$.
+\end{itemize}
+Convexity in $s$ finishes both tests on the booster (and symmetrically on either block of a distinguished opposite pair sharing an apex $r$-edge $f$).
+
+\smallskip
+\noindent\emph{Transfer to arbitrary divisible leaves without density loss.} We apply the hinge-chain transfer of~\cite{Kurz2026a}. Fix a distinguished opposite pair of blocks sharing an apex $r$-edge $f$ (by interpolation, the opposite block through $f$ agrees with $S$ in the apex and the $r - 1$ base points of $f$ and no other vertices). First orthogonalize the booster: while any on-block $Q$ meets $S$ in $\ge r + 1$ vertices, attach a fresh booster at $Q$ with its distinguished edge mapped to $r$ vertices of $Q \cap S$. Because all newly introduced vertices are fresh, every new on-block $Q'$ satisfies $Q' \cap S \subseteq Q \cap S$, and the new on-block through the distinguished edge meets $Q$ (hence $S$) in exactly those $r$ points; thus the number of on-blocks covering $S$-edges strictly increases (up to $\binom{q}{r}$) while concatenation preserves $m_r \le D'$.
+
+For two prescribed $q$-blocks $S_0, S_m$ sharing exactly $f$, build a hinge chain $H$ of length $m \ge 2$ using intermediate $q$-blocks $S_1, \dots, S_{m-1}$ sharing $f$ and otherwise private: between each consecutive pair $(S_{i-1}, S_i)$, place the original trade with its distinguished pair at $(S_{i-1}, S_i)$ and delete all edges of $S_{i-1}$ and $S_i$, then restore $E(S_i) \setminus \{f\}$ once for each $1 \le i \le m - 1$. Consistently choosing left or right decomposes $H \cup (E(S_0) \setminus \{f\})$ and $H \cup (E(S_m) \setminus \{f\})$, with no edge inside $S_0 \cup S_m$. For any test set $W$, treat $S_0 \cup S_m$ as external/old throughout and build inward from both ends toward a deferred step $j \in \{1, \dots, m\}$. Every non-deferred step (with its outgoing block minus $f$) is a rooted booster obeying $m_r \le D'$. Define the \emph{loss} of the deferred step $j$ as $\max(0, e_j(W) - D' u_j)$, where $u_j$ counts selected vertices strictly inside step $j$ outside $S_{j-1} \cup S_j$; this loss is at most $D'(q - r)$, and equals $0$ unless step $j$ contains a selected non-external vertex. Because each non-external vertex belongs to at most two steps, averaging over $j = 1, \dots, m$ yields some $j$ with loss at most $2D'(q - r) u / m$ on $u$ selected non-external vertices (and for the ordinary test, $u \le |W| \le (r + 1)(|W| - r)$ for $|W| > r$), giving both tests at $D' + 2(r + 1) D'(q - r) / m$.
+
+Finally, start from any finite initial $K_q^{(r)}$-absorber supplied by~\cite[Theorem~1.2]{DKP2024b}, place a private orthogonal booster on every indexed positive and negative block (omitting all initial edges), and join the two opposite on-blocks through each initial absorber edge $f$ by a private length-$m$ hinge chain. Taking $m \to \infty$ yields $\dabsr{r}(K_q^{(r)}) \le \dsus$. Setting $r = 3, k = 4, P = 4$ (over $\F_4$) gives $\dsus = \frac{(2 \cdot 16 - 1)\cdot 10}{16 - 3} = \frac{310}{13}$.
+
+\smallskip
+\noindent\textbf{Sharpened $K_5^{(3)}$ upper bound $\dabsr{3}(K_5^{(3)}) \le \frac{230}{13}$ via $\F_2^2 \times \F_2^2$.}
+Take the additive group $V := \F_2^2$ and $16$-vertex base $V \times V$. Let $\mathcal{P}$ consist of the $12$ affine lines of constant first coordinate, constant second coordinate, or constant coordinate sum in $V \times V$, and let $\mathcal{N}$ consist of the $12$ cosets of $\{0, a\} \times \{0, a\}$ as $a$ ranges over the three nonzero elements of $V$. Two distinct base points are covered precisely when their difference is $(a, 0)$, $(0, a)$, or $(a, a)$ for some nonzero $a \in V$ ($72$ pairs in total), each covered exactly once by $\mathcal{P}$ and once by $\mathcal{N}$. Every line in $\mathcal{P}$ and coset in $\mathcal{N}$ intersect in at most $2$ points, so all $24$ base $4$-sets have pairwise disjoint triple sets, and each covered pair uniquely determines a line and a coset meeting in that pair.
+
+Suspend with two apices $u, v$, taking positive $5$-blocks $u\mathcal{P} \cup v\mathcal{N}$ against negative $5$-blocks $u\mathcal{N} \cup v\mathcal{P}$. This yields an $18$-vertex, $240$-triple simple closed $K_5^{(3)}$-trade of volume $24$ per sign in which $144$ opposite pairs of $5$-blocks intersect in exactly $3$ vertices (an apex plus a covered pair). Exact subset summation over all $2^{18}$ vertex subsets (verified in \nolinkurl{verify_k2t_and_hypergraph_absorbers.py}) certifies that the full-shadow ordinary maximum is $\frac{239}{15} < \frac{230}{13}$ and that for \emph{every} one of the $48$ blocks $S$, deleting the $10$ triples of $S$ gives rooted maximum exactly $\frac{240 - 10}{18 - 5} = \frac{230}{13}$ (attained on the full vertex set). Applying the orthogonalization and hinge-chain transfer above yields $\dabsr{3}(K_5^{(3)}) \le \frac{230}{13}$. Because $\frac{230}{13} > 3$ and the ordinary and fake-edge $3$-density of $K_5^{(3)}$ is $\frac{9}{2} < \frac{230}{13}$, all global packing and conditioned decomposition theorems of Sections~\ref{sec:omni}--\ref{sec:conditioned} hold for $K_5^{(3)}$ at $p \ge n^{-13/230 + \varepsilon}$.
+\end{proof}
+
+\section{Computational Verification, Scope, and Open Problems}\label{sec:verification}
+
+\subsection{Deterministic Verification Suite}
+
+All finite combinatorial structures, exact subset densities, rank bounds, parity-routing circuits, switchings, and exponent arithmetic underlying this manuscript are independently checked by a deterministic, standard-library-only Python verification suite (\nolinkurl{verify/verify_all.sh}, running single-threaded under \texttt{python3 -B -W error}):
+\begin{itemize}[nosep]\raggedright
+\item \emph{Exponents, suspension arithmetic, and reserve scaling} (\nolinkurl{verify_exponents_and_tables.py}): Verifies every row of Table~\ref{tab:main-thresholds}, the fake-edge density inequality $(\binom{q}{r} - 1)/(q - r) \le D$, the tightened $K_5^{(3)}$ charge comparisons for $\frac{66}{5}$ and exponent $\frac{13}{230}$, the loose-cycle ordinary density and below-codegree inequalities for $r = 3, \dots, 6$ and $b = 3, \dots, 10$, the asymptotic ratio $1/\dsus \sim \frac{r!}{2} q^{3 - 2r}$, $645$ parameter triples of $E(s, j)$ and~\eqref{eq:triple-lower}, and the sparse-reserve exponent inequalities for $K_q$ ($q = 3, \dots, 14$) and $C_\ell$ ($\ell = 4, \dots, 19$).
+\item \emph{Finite absorbers and linear strip transformers} (\nolinkurl{verify_k2t_and_hypergraph_absorbers.py}): Runs exact $2^{18}$ subset zeta transforms on both $18$-vertex $K_5^{(3)}$ suspensions: the $\F_4$ polynomial suspension (ordinary maximum $\frac{319}{15}$, rooted maxima $\frac{310}{13}$) and the $\F_2^2 \times \F_2^2$ affine-coset suspension ($24$ blocks per sign, $240$ edges, $144$ opposite $3$-overlaps, ordinary maximum $\frac{239}{15}$, rooted maximum $\frac{230}{13}$ at all $48$ blocks). It builds direct loose $3$-cycle absorbers ($r = 3$, $m = 2, 4, 8$) certifying exact Dinkelbach rooted maxima $\frac{6}{7}, \frac{4}{5}, \frac{24}{31} \downarrow \frac{3}{4}$; enumerates all labelled two-block $K_{2,3}$-trades on $n = 5, 6, 7, 8$ vertices (counts $0, 0, 105, 1{,}260$) and the $K_{6,6}$ transpose trade; certifies exact rooted maxima $\frac{18}{7}, \frac{30}{13}, \frac{54}{25}$ of $C_{12}$ $K_{2,3}$-absorbers at $h = 4, 6, 10$; and verifies $12$ linear-width strip star transformers ($q = 4, \dots, 7$; $h = 2, 4, 8$).
+\item \emph{Cell parity, ear clipping, divisibility, switching, and Fourier uniformity} (\nolinkurl{verify_cells_and_divisibility.py}): Verifies alternating-end ear-clipping inner-vertex triangle load $\le 3$ for $L \in \{4, 8, 32, 128, 512\}$; tests parity routing on all $1{,}024$ even subgraphs of $K_6$ (widths $1, 2, 3, 5$); verifies fake-edge $i$-set divisibility residues for $(q, r) \in \{(3,2), (4,2), (5,2), (4,3), (5,3), (5,4)\}$; checks $50$ alternating $2^r$-transversal identities~\eqref{eq:alt-cube}; computes exact Fourier residue uniformity in $G(n, 0.3)$ ($b = 3$, $n = 6, 8, 10, 12$); and verifies degree preservation and reverse multiplicity ($\le 64$) for array switchings on an explicit $2$-regular $3$-graph on $9$ vertices.
+\end{itemize}
+
+\subsection{Scope Boundaries and Open Problems}
+
+The finite scripts certify concrete instances and arithmetic bounds only; all asymptotic probabilistic theorems (Theorems~\ref{thm:main-global}--\ref{thm:main-reserve}) rest on the proofs in Sections~\ref{sec:embedding}--\ref{sec:reserve} and the cited external theorems of Section~\ref{sec:prelim}. Our proofs require no unproved upper random hypergraph sandwich theorem, no sparse integral rounding principle, and no assumption that a nibble leave is already divisible.
+
+Three natural open problems remain:
+\begin{enumerate}[label=(\arabic*),nosep]
+\item \emph{Sharp random decomposition thresholds:} Determine whether the global packing and conditioned decomposition thresholds for $C_\ell$, $K_{2,t}$, $C_b^{(r),\mathrm{loose}}$, and $K_q^{(r)}$ extend below $n^{-1/\dabsr{r}(F)}$ toward the natural degree and fractional thresholds.
+\item \emph{Random regular hypergraphs for cliques:} Extend Theorem~\ref{thm:main-loose}(3) from size-only families to $K_q^{(r)}$ ($r \ge 3$), where ordinary vertex regularity does not enforce the higher codegree divisibility congruences.
+\item \emph{Unrestricted finite hypergraph absorber densities:} Close the finite intervals for $\dabsr{r}(K_{r+1}^{(r)})$ (conjectured to equal $2^r - 1$ in~\cite{Kurz2026a}) and $\dabsr{3}(K_5^{(3)}) \in [\frac{66}{5}, \frac{230}{13}]$.
+\end{enumerate}
+
+{\small\raggedright
+\begin{thebibliography}{23}
+\setlength{\itemsep}{2pt plus 1pt}
+
+\bibitem{BKLO2016}
+B.~Barber, D.~K\"uhn, A.~Lo, and D.~Osthus,
+\emph{Edge-decompositions of graphs with high minimum degree},
+Adv.\ Math.\ \textbf{288} (2016), 337--385, \href{https://arxiv.org/abs/1410.5750}{\texttt{arXiv:1410.5750}}.
+
+\bibitem{BehagueIlkovicMontgomery2025}
+N.~Behague, S.~Il'kovi\v{c}, and R.~Montgomery,
+\emph{A proof of the Kim--Vu sandwich conjecture},
+preprint, \href{https://arxiv.org/abs/2510.20765}{\texttt{arXiv:2510.20765}} (2025).
+
+\bibitem{DKP2024}
+M.~Delcourt, T.~Kelly, and L.~Postle,
+\emph{Clique Decompositions in Random Graphs via Refined Absorption},
+preprint, \href{https://arxiv.org/abs/2402.17857}{\texttt{arXiv:2402.17857}} (2024).
+
+\bibitem{DKP2024c}
+M.~Delcourt, T.~Kelly, and L.~Postle,
+\emph{Random designs via refined absorption},
+preprint, \href{https://arxiv.org/abs/2402.17858}{\texttt{arXiv:2402.17858}} (2024).
+
+\bibitem{DKP2024b}
+M.~Delcourt, T.~Kelly, and L.~Postle,
+\emph{A short proof of the existence of $K_q^r$-absorbers},
+preprint, \href{https://arxiv.org/abs/2412.09710}{\texttt{arXiv:2412.09710}} (2024).
+
+\bibitem{DelcourtPostle2024}
+M.~Delcourt and L.~Postle,
+\emph{Refined absorption: a new proof of the Existence Conjecture},
+preprint, \href{https://arxiv.org/abs/2402.17855}{\texttt{arXiv:2402.17855}} (2024).
+
+\bibitem{DFRS2017}
+A.~Dudek, A.~Frieze, A.~Ruci\'nski, and M.~\v{S}ileikis,
+\emph{Embedding the Erd\H{o}s--R\'enyi hypergraph into the random regular hypergraph and Hamiltonicity},
+J.\ Combin.\ Theory Ser.\ B \textbf{122} (2017), 719--740, \href{https://arxiv.org/abs/1508.06677}{\texttt{arXiv:1508.06677}}.
+
+\bibitem{EhardGlockJoos2019}
+S.~Ehard, S.~Glock, and F.~Joos,
+\emph{Pseudorandom hypergraph matchings},
+Combin.\ Probab.\ Comput.\ \textbf{29} (2020), 868--885, \href{https://arxiv.org/abs/1907.09946}{\texttt{arXiv:1907.09946}}.
+
+\bibitem{GKLO2023}
+S.~Glock, D.~K\"uhn, A.~Lo, and D.~Osthus,
+\emph{The existence of designs via iterative absorption: hypergraph $F$-designs for arbitrary $F$},
+Mem.\ Amer.\ Math.\ Soc.\ \textbf{284} (2023), no.~1406, \href{https://arxiv.org/abs/1611.06827}{\texttt{arXiv:1611.06827}}.
+
+\bibitem{GraverJurkat1973}
+J.~E.~Graver and W.~B.~Jurkat,
+\emph{The module structure of integral designs},
+J.\ Combin.\ Theory Ser.\ A \textbf{15} (1973), 75--90.
+
+\bibitem{HendersonPostle2025}
+C.~Henderson and L.~Postle,
+\emph{On the Hypergraph Nash--Williams' Conjecture},
+preprint, \href{https://arxiv.org/abs/2512.04071}{\texttt{arXiv:2512.04071}} (2025).
+
+\bibitem{HouHuWang2026}
+J.~Hou, J.~Hu, and H.~Wang,
+\emph{Odd cycle decompositions of dense graphs},
+preprint, \href{https://arxiv.org/abs/2610.23471}{\texttt{arXiv:2610.23471}} (2026).
+
+\bibitem{JoosKuhn2021}
+F.~Joos and M.~K\"uhn,
+\emph{Fractional cycle decompositions in hypergraphs},
+preprint, \href{https://arxiv.org/abs/2101.05526}{\texttt{arXiv:2101.05526}} (2021).
+
+\bibitem{JoosKuhnSchulke2021}
+F.~Joos, M.~K\"uhn, and B.~Sch\"ulke,
+\emph{Cycle factors in graphs and hypergraphs},
+preprint, \href{https://arxiv.org/abs/2104.06333}{\texttt{arXiv:2104.06333}} (2021).
+
+\bibitem{JoosSmith2026}
+F.~Joos and Z.~Smith,
+\emph{Fractional clique decompositions in random hypergraphs},
+preprint, \href{https://arxiv.org/abs/2609.29943}{\texttt{arXiv:2609.29943}} (2026).
+
+\bibitem{Keevash2014}
+P.~Keevash,
+\emph{The existence of designs},
+Ann.\ of Math.\ (to appear, accepted 2026), \href{https://arxiv.org/abs/1401.3665}{\texttt{arXiv:1401.3665}}.
+
+\bibitem{Knauer2026}
+K.~Knauer,
+\emph{Low-congestion cycle bases},
+preprint, \href{https://arxiv.org/abs/2609.02080}{\texttt{arXiv:2609.02080}} (2026).
+
+\bibitem{Kurz2026a}
+J.~Kurz,
+\emph{Absorber Density Thresholds for Graph and Hypergraph Decompositions},
+companion preprint (December 2026).
+
+\bibitem{Taylor2016}
+A.~Taylor,
+\emph{Even cycle decompositions of graphs with high minimum degree},
+preprint, \href{https://arxiv.org/abs/1607.06315}{\texttt{arXiv:1607.06315}} (2016).
+
+\bibitem{Tran2026}
+T.~Tran,
+\emph{The threshold for fractional clique decompositions of random hypergraphs, via matrix scaling},
+preprint, \href{https://arxiv.org/abs/2610.00924}{\texttt{arXiv:2610.00924}} (2026).
+
+\bibitem{vanEmdeBoasKruyswijk1969}
+P.~van Emde Boas and D.~Kruyswijk,
+\emph{A combinatorial problem on finite abelian groups~III},
+Math.\ Centrum Amsterdam Afd.\ Zuivere Wisk.\ \textbf{ZW-1969-008} (1969).
+
+\bibitem{Wilson1973}
+R.~M.~Wilson,
+\emph{The necessary conditions for $t$-designs are sufficient for something},
+Utilitas Math.\ \textbf{4} (1973), 207--215.
+
+\end{thebibliography}
+}
+
+\end{document}

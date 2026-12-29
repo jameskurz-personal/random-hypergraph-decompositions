@@ -1,0 +1,35 @@
+cff-version: 1.2.0
+title: "Optimal-Leave Packings and Exact Decompositions of Random Hypergraphs and Regular Graphs"
+message: "If you use this manuscript or verification suite, please cite this work. Verification code under verify/ and .github/ is MIT. The manuscript, README, and figures are CC BY 4.0. These licenses cover different paths. They are not alternative licenses for the same files."
+type: software
+repository-code: "https://github.com/jameskurz-personal/random-hypergraph-decompositions"
+authors:
+  - family-names: Kurz
+    given-names: James
+    email: james.kurz@gmail.com
+    affiliation: "Independent Researcher"
+    orcid: "https://orcid.org/0009-0005-1784-7675"
+date-released: "2026-12-29"
+license: MIT
+license-url: "https://github.com/jameskurz-personal/random-hypergraph-decompositions/blob/main/LICENSE"
+keywords:
+  - random hypergraphs
+  - random regular graphs
+  - graph decompositions
+  - hypergraph decompositions
+  - refined absorption
+  - omni-absorbers
+  - combinatorial designs
+  - "MSC 05C80"
+  - "MSC 05C70"
+  - "MSC 05C65"
+  - "MSC 05B05"
+preferred-citation:
+  type: article
+  title: "Optimal-Leave Packings and Exact Decompositions of Random Hypergraphs and Regular Graphs"
+  authors:
+    - family-names: Kurz
+      given-names: James
+      orcid: "https://orcid.org/0009-0005-1784-7675"
+  year: 2026
+  notes: "Preprint"

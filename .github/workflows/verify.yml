@@ -1,0 +1,31 @@
+name: Verify Manuscript and Python Suite
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  python-verifiers:
+    name: Deterministic Python Verification Suite
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run verify_all.sh
+        run: bash verify/verify_all.sh
+
+  latex-build:
+    name: LaTeX Manuscript Build (Tectonic)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Tectonic
+        uses: wtfjoke/setup-tectonic@v3
+      - name: Compile paper/paper.tex with strict warnings check
+        run: |
+          cd paper
+          tectonic -X compile paper.tex --keep-logs
+          grep -E -i -e "LaTeX Warning" -e "Undefined" -e "Overfull \\\\hbox" -e "Underfull \\\\hbox" paper.log && exit 1 || test $? -eq 1
